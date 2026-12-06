@@ -16,7 +16,7 @@ player's legal zone (white box with a dotted border). A red link between two pla
 
 ## Run it
 
-Node 22.12 or later.
+Node 24 (see `.nvmrc`; run `nvm use`).
 
 ```sh
 npm install
