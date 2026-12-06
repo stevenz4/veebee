@@ -1,0 +1,228 @@
+/* veebee design system "Acide funk": interface components. Values come from tokens.ts as --vb-* variables
+   (applyTokens). Prefix every class with vb- so the system can live next to the current styles. */
+
+.vb {
+  font-family: var(--vb-font-body);
+  color: var(--vb-ink);
+  -webkit-font-smoothing: antialiased;
+}
+.vb *, .vb *::before, .vb *::after { box-sizing: border-box; }
+.vb :where(h1, h2, h3, p, figure) { margin: 0; }
+.vb :focus-visible { outline: 3px solid var(--vb-ink); outline-offset: 3px; }
+
+/* Type */
+.vb-hero { font: 700 104px/0.95 var(--vb-font-display); letter-spacing: -0.01em; }
+.vb-h1 { font: 700 56px/1.05 var(--vb-font-display); }
+.vb-h2 { font: 700 30px/1.2 var(--vb-font-display); }
+.vb-h3 { font: 700 20px/1.2 var(--vb-font-display); }
+.vb-eyebrow {
+  font: 600 13px/1.2 var(--vb-font-display);
+  letter-spacing: var(--vb-label-tracking);
+  text-transform: uppercase;
+}
+.vb-text { font-size: 18px; line-height: 1.45; }
+.vb-small { font-size: 13px; line-height: 1.35; }
+/* Section title with a slanted lime marker behind its lower half. */
+.vb-marker { position: relative; display: inline-block; padding: 0 6px; }
+.vb-marker { isolation: isolate; }
+.vb-marker::before {
+  content: '';
+  position: absolute;
+  inset: auto -2px 3px -2px;
+  height: 0.5em;
+  background: var(--vb-lime);
+  transform: skewX(-14deg);
+  z-index: -1;
+}
+
+/* Surfaces */
+.vb-panel {
+  background: var(--vb-white);
+  border: var(--vb-border);
+  border-radius: var(--vb-radius-panel);
+  box-shadow: var(--vb-shadow-panel);
+}
+.vb-dots {
+  background-color: var(--vb-lime);
+  background-image: radial-gradient(rgba(22, 23, 27, 0.16) 1.6px, transparent 2.2px);
+  background-size: 18px 18px;
+}
+
+/* Buttons: pills that sink into their shadow when pressed. */
+.vb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: var(--vb-border);
+  border-radius: var(--vb-radius-pill);
+  box-shadow: var(--vb-shadow-button);
+  background: var(--vb-white);
+  color: var(--vb-ink);
+  font: 700 19px/1 var(--vb-font-display);
+  cursor: pointer;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+.vb-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--vb-ink); }
+.vb-btn--primary { background: var(--vb-lime); }
+.vb-btn--small { min-height: 40px; padding: 0 16px; font-size: 16px; box-shadow: var(--vb-shadow-small); }
+.vb-btn svg { flex: none; }
+
+/* Segmented control */
+.vb-seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: var(--vb-border);
+  border-radius: var(--vb-radius-pill);
+  background: var(--vb-white);
+}
+.vb-seg button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--vb-radius-pill);
+  background: transparent;
+  color: var(--vb-ink);
+  font: 600 16px/1 var(--vb-font-display);
+  cursor: pointer;
+}
+.vb-seg button[aria-pressed='true'] { background: var(--vb-ink); color: var(--vb-lime); }
+
+/* Chips: state, straight. */
+.vb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: var(--vb-border-thin);
+  border-radius: var(--vb-radius-pill);
+  background: var(--vb-white);
+  font: 600 15px/1.2 var(--vb-font-display);
+}
+.vb-chip:has(svg) { padding-left: 8px; }
+.vb-chip--ok { background: var(--vb-lime); }
+.vb-chip--fault { background: var(--vb-fault); color: var(--vb-white); }
+
+/* Labels name players on the court: straight, ink. */
+.vb-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  border: var(--vb-border);
+  border-radius: var(--vb-radius-pill);
+  background: var(--vb-ink);
+  color: var(--vb-white);
+  font: 700 19px/1.2 var(--vb-font-display);
+  white-space: pre;
+}
+.vb-label--selected { background: var(--vb-lime); color: var(--vb-ink); box-shadow: var(--vb-shadow-chip); }
+.vb-label--hint { color: var(--vb-lime); }
+
+/* Stickers comment: always tilted (Motion sets the angle), hard shadow. */
+.vb-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 15px;
+  border: var(--vb-border);
+  border-radius: var(--vb-radius-pill);
+  box-shadow: var(--vb-shadow-chip);
+  background: var(--vb-white);
+  color: var(--vb-ink);
+  font: 700 19px/1.2 var(--vb-font-display);
+  white-space: nowrap;
+}
+.vb-sticker:has(svg) { padding-left: 8px; }
+.vb-sticker--fault { background: var(--vb-fault); color: var(--vb-white); }
+.vb-sticker--ok { background: var(--vb-lime); }
+.vb-sticker--new {
+  border-radius: 10px;
+  background: var(--vb-ink);
+  color: var(--vb-lime);
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--vb-lime), 3px 3px 0 3px var(--vb-ink);
+}
+.vb-sticker--round {
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 24px;
+}
+.vb-sticker--big {
+  padding: 6px 26px 8px;
+  border: 4px solid var(--vb-white);
+  border-radius: 16px;
+  background: var(--vb-ink);
+  color: var(--vb-lime);
+  font-size: 46px;
+  line-height: 1.1;
+  box-shadow: 0 0 0 3px var(--vb-ink), 7px 7px 0 3px var(--vb-ink);
+}
+
+/* Speech bubbles: the player talks. The tail is an SVG that covers the bubble's border where it joins. */
+.vb-bubble {
+  position: relative;
+  display: inline-block;
+  max-width: 260px;
+  padding: 10px 16px;
+  border: var(--vb-border);
+  border-radius: 22px;
+  box-shadow: 4px 4px 0 var(--vb-ink);
+  background: var(--vb-white);
+  color: var(--vb-ink);
+  font: 600 17px/1.25 var(--vb-font-display);
+}
+.vb-bubble--fault { background: var(--vb-fault); color: var(--vb-white); }
+.vb-bubble__tail { position: absolute; left: 22px; bottom: -21px; overflow: visible; }
+
+/* Thought bubble: the quiz asks. */
+.vb-thought { position: relative; display: inline-block; }
+.vb-thought__cloud {
+  padding: 11px 22px;
+  border: var(--vb-border);
+  border-radius: var(--vb-radius-pill);
+  box-shadow: 4px 4px 0 var(--vb-ink);
+  background: var(--vb-white);
+  font: 600 17px/1.25 var(--vb-font-display);
+}
+.vb-thought__dot {
+  position: absolute;
+  border: var(--vb-border);
+  border-radius: 50%;
+  background: var(--vb-white);
+}
+
+/* Onomatopoeia: a starburst with a word on it. */
+.vb-burst {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 166px;
+  height: 106px;
+  font: 700 28px/1 var(--vb-font-display);
+}
+.vb-burst svg { position: absolute; inset: 0; }
+.vb-burst span { position: relative; margin: -4px 4px 0 0; }
+
+/* "Rotation !" announcement over the court. */
+.vb-announce {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.vb-announce__badge { position: absolute; right: -44px; top: -40px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vb-btn { transition: none; }
+}

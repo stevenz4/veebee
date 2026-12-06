@@ -1,0 +1,100 @@
+/* Layout of design.html only. Components live in design.css. */
+body { margin: 0; background: var(--vb-paper); }
+
+.dp {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+.dp-hero {
+  padding: 36px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.dp-tags { max-width: 330px; justify-content: flex-end; }
+.dp-measure { max-width: 620px; }
+.dp-stack { display: flex; flex-direction: column; gap: 12px; }
+.dp-section { display: flex; flex-direction: column; gap: 18px; }
+.dp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.dp-row--tight { gap: 10px; }
+.dp-row--between { justify-content: space-between; }
+.dp-row--stickers { gap: 22px; padding: 8px 4px; }
+.dp-card { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.dp-card--flat { box-shadow: none; gap: 8px; border-radius: var(--vb-radius-card); }
+.dp-two { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.dp-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.dp-grid--wide { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.dp-strong { font-weight: 700; }
+.dp-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+
+.dp-swatch { overflow: hidden; border: var(--vb-border); border-radius: var(--vb-radius-card); background: var(--vb-white); }
+.dp-swatch__color { height: 72px; border-bottom: var(--vb-border); }
+.dp-swatch__color--dots { background-image: radial-gradient(var(--vb-dots) 4px, transparent 4.5px); background-size: 16px 16px; }
+.dp-swatch__body { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 2px; }
+
+.dp-rotations { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 360px; }
+.dp-rot {
+  min-height: 44px;
+  border: var(--vb-border-thin);
+  border-radius: var(--vb-radius-button);
+  background: var(--vb-white);
+  color: var(--vb-ink);
+  font: 600 16px/1 var(--vb-font-display);
+  cursor: pointer;
+}
+.dp-rot[aria-pressed='true'] { background: var(--vb-lime); border: var(--vb-border); box-shadow: var(--vb-shadow-small); }
+
+.dp-bubbles { display: grid; gap: 32px 24px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: end; }
+.dp-figure { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 36px; }
+.dp-bubbles .dp-figure { min-height: 150px; justify-content: flex-end; }
+.dp-card > .vb-seg { align-self: flex-start; min-width: 320px; }
+
+.dp-spring { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: center; }
+.dp-spring__label { display: flex; flex-direction: column; gap: 2px; }
+.dp-track {
+  position: relative;
+  height: 72px;
+  padding: 9px;
+  border: var(--vb-border-thin);
+  border-radius: var(--vb-radius-card);
+  background: var(--vb-paper);
+}
+/* The puck travels from the left edge to the right edge: the lane is the track minus one puck. */
+.dp-lane { position: relative; height: 48px; margin-right: 48px; }
+.dp-puck {
+  position: absolute;
+  top: 0;
+  display: block;
+  width: 48px;
+  height: 48px;
+  border: var(--vb-border);
+  border-radius: 50%;
+  background: var(--vb-lime);
+  box-shadow: var(--vb-shadow-chip);
+}
+
+.dp-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: var(--vb-border);
+  border-radius: var(--vb-radius-panel);
+  overflow: hidden;
+  box-shadow: var(--vb-shadow-panel);
+  background: var(--vb-paper);
+}
+.dp-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dp-stage--demo { max-width: 760px; }
+.dp-section > .dp-figure { gap: 12px; }
+
+@media (max-width: 640px) {
+  .dp { padding: 24px 16px 64px; gap: 40px; }
+  .dp-hero { padding: 24px; }
+  .vb-hero { font-size: 64px; }
+  .dp-spring { grid-template-columns: 1fr; }
+}

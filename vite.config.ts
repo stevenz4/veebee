@@ -5,7 +5,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
-  // three.js alone is about 700 kB minified: one chunk of this size is expected for a 3D page.
-  build: { chunkSizeWarningLimit: 1400 },
+  build: {
+    // three.js alone is about 700 kB minified: one chunk of this size is expected for a 3D page.
+    chunkSizeWarningLimit: 1400,
+    // Two pages: the site, and design.html, the living reference of the design system.
+    rollupOptions: { input: { main: 'index.html', design: 'design.html' } },
+  },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });
