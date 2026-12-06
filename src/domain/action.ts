@@ -36,12 +36,15 @@ export class Track {
 /** Quadratic Bézier flight of the ball between two contacts. */
 export interface BallSeg { t0: number; t1: number; p0: Vec3; c: Vec3; p1: Vec3 }
 export interface Jump { id?: PlayerId; opp?: number; t0: number; t1: number; h: number }
+/** An onomatopoeia on the court: "Pof !" when the serve is struck, "Smash !" on the attack. */
+export interface BurstCue { t: number; kind: 'serve' | 'attack'; text: string; at: Vec3 }
 export interface ActionPlan {
   T: Partial<Record<PlayerId, Track>>;
   OT: Track[];
   jumps: Jump[];
   ball: BallSeg[];
   caps: [number, string][];
+  bursts: BurstCue[];
   dur: number;
 }
 
@@ -71,7 +74,7 @@ export function buildAction(rot: RotationId, sit: Situation): ActionPlan {
   const f = F[rot][sit], zm = zonesOnCourt(rot, sit), on = onCourt(zm);
   const front = (id: PlayerId) => isFront(zoneOf(zm, id));
   const T: Partial<Record<PlayerId, Track>> = {};
-  const jumps: Jump[] = [], ball: BallSeg[] = [], caps: [number, string][] = [];
+  const jumps: Jump[] = [], ball: BallSeg[] = [], caps: [number, string][] = [], bursts: BurstCue[] = [];
   for (const id of on) { const p = f.service[id]!; T[id] = new Track(p[0], p[1]); }
   const OT = OPP[sit].map((p) => new Track(p[0], p[1]));
   const seg = (t0: number, t1: number, p0: Vec3, c: Vec3, p1: Vec3) => ball.push({ t0, t1, p0, c, p1 });
@@ -115,6 +118,7 @@ export function buildAction(rot: RotationId, sit: Situation): ActionPlan {
     jumps.push({ opp: 1, t0: 3.25, t1: 3.8, h: 0.75 }, { opp: 2, t0: 3.25, t1: 3.8, h: 0.75 });
     caps.push([0, 'Service adverse'], [TS, 'Frappe : le passeur file à la cible'], [TP, 'Réception du libéro'],
       [TSET, `Passe vers ${PLAYERS[oh].code} à gauche`], [THIT - 0.15, 'Attaque !'], [TL + 0.25, 'Point pour nous']);
+    bursts.push({ t: TS, kind: 'serve', text: 'Pof !', at: hit }, { t: THIT, kind: 'attack', text: 'Smash !', at: ap });
   } else {
     const S0 = 0.6, SR = 1.7, SSET = 2.65, SHIT = 3.5, SD = 3.85, SE = 4.75;
     dur = 5.35;
@@ -145,6 +149,7 @@ export function buildAction(rot: RotationId, sit: Situation): ActionPlan {
     OT[3].move(SR, SR + 0.6, -1.3, -0.7);
     caps.push([0, 'Notre service'], [S0, 'Frappe : chacun permute vers son poste'], [SR, 'Réception adverse'],
       [SSET, 'Passe adverse'], [3.2, 'Contre à deux'], [SD, 'Défense en zone 5'], [SE - 0.15, 'Contre-attaque']);
+    bursts.push({ t: S0, kind: 'serve', text: 'Pof !', at: shit }, { t: SHIT, kind: 'attack', text: 'Smash !', at: oap });
   }
-  return { T, OT, jumps, ball, caps, dur };
+  return { T, OT, jumps, ball, caps, bursts, dur };
 }

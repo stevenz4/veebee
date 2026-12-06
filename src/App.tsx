@@ -33,7 +33,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="app">
+    <div className="app vb">
       <TopBar />
       <main className="layout">
         <section className="stage-wrap" aria-label="Terrain en 3D">

@@ -38,6 +38,10 @@ describe('design tokens', () => {
     for (const [fg, bg] of pairs) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('keeps large bold text readable (WCAG AA large, 3:1)', () => {
+    expect(contrast(ui.onLibero, ui.libero)).toBeGreaterThanOrEqual(3);
+  });
+
   it('sets the 3 m zone apart from the court, and court lines apart from both', () => {
     expect(contrast(palette.lime, palette.front)).toBeGreaterThan(1.3);
     expect(contrast(scene.courtLine, scene.court)).toBeGreaterThanOrEqual(4.5);

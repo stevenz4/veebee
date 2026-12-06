@@ -70,7 +70,7 @@ export function evaluate(q: Question, at: Vec2): Answer {
   if (mine.length) {
     return {
       at, scored: true, level: 'faute', title: 'Faute de position',
-      lines: [...mine.map((f) => f.msg), 'Sur le terrain, la ligne rouge montre la règle cassée et la zone verte ta place autorisée.', `Placement type : ${tip}`],
+      lines: [...mine.map((f) => f.msg), 'Sur le terrain, la ligne rouge montre la règle cassée et la zone blanche ta place autorisée.', `Placement type : ${tip}`],
     };
   }
   if (dist <= PERFECT) return { at, scored: true, level: 'parfait', title: 'Parfait', lines: [`Réglementaire, à ${metres(dist)} m du placement type.`] };

@@ -312,7 +312,7 @@ function Scene() {
         <div className="dp-stage">
           <img src={COURT_TARGET} alt="Rendu cible : terrain citron vert, zone des 3 m plus foncée, règles en pointillés, faute en rouge" />
         </div>
-        <figcaption className="vb-small">Rendu cible de la 3D. La scène du site passera à ce style au moment du restyle.</figcaption>
+        <figcaption className="vb-small">Rendu cible de la 3D, appliqué sur le site : stickers, bulles et onomatopées sont du HTML ancré à un point du terrain.</figcaption>
       </figure>
     </Section>
   );

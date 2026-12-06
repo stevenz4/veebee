@@ -62,6 +62,8 @@ export interface AppState {
   dragging: PlayerId | null;
   playing: boolean;
   actionCaption: string;
+  /** Counts the turns, so each "Tourner" slaps its own "Rotation !" announcement. */
+  turns: number;
   /** One-off caption that stays until the next action. */
   flash: Caption | null;
   sub: Sub;
@@ -175,6 +177,7 @@ export const useStore = create<Store>()((set, get) => {
     dragging: null,
     playing: false,
     actionCaption: '',
+    turns: 0,
     flash: null,
     sub: 'find',
     fq: { sc: null, found: false, fixed: false, probe: null, tries: 0, n: 0, ok: 0, total: 0, streak: 0, best: persist.get('fbest', 0) },
@@ -213,7 +216,7 @@ export const useStore = create<Store>()((set, get) => {
     turn(dir = 1) {
       const i = ORDER.indexOf(get().rot);
       get().setRot(ORDER[(i + dir + 6) % 6]);
-      if (dir > 0) set({ flash: { text: 'On tourne dans le sens des aiguilles d’une montre', soft: false } });
+      if (dir > 0) set({ turns: get().turns + 1, flash: { text: 'On tourne dans le sens des aiguilles d’une montre', soft: false } });
     },
 
     setSit(sit) {

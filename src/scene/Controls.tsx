@@ -8,6 +8,7 @@ import { check, zoneOf, zonesOnCourt } from '../domain/rules';
 import type { PlayerId } from '../domain/types';
 import { focusId, formationCheck, hideFaults, rulesVisible } from '../state/derive';
 import { livePos, reducedMotion, sim, stepTweens } from '../state/sim';
+import { talk } from './talk';
 import { useStore, type AppState, type Cam, type Store } from '../state/store';
 
 /** The orbit controls, shared with the pointer handler so a drag can switch them off at once. */
@@ -19,6 +20,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export function SimDriver() {
   useFrame(() => {
     const now = performance.now(), s = useStore.getState();
+    talk.begin();
     if (sim.action) stepAction(now, s);
     else stepTweens(now);
     updateLinks(s);
@@ -29,6 +31,7 @@ export function SimDriver() {
 function stepAction(now: number, s: Store) {
   const { plan, t0 } = sim.action!;
   const t = reducedMotion ? plan.dur : ((now - t0) / 1000) * s.speed;
+  sim.actionT = t;
   for (const [id, track] of Object.entries(plan.T)) {
     const [x, z] = track.at(t);
     Object.assign(sim.players[id as PlayerId], { x, z, y: 0 });

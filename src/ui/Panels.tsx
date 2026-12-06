@@ -6,7 +6,8 @@ import { ROLE_LABEL, SIT_LABEL, destText, fr } from '../domain/texts';
 import type { Phase, PlayerId, Role, Situation, Zone } from '../domain/types';
 import { displayPositions, formationCheck, guideFocus, hideFaults } from '../state/derive';
 import { useStore, type AppState, type Mode, type Sub } from '../state/store';
-import { Feedback, Score, Seg, toneOf, type Tone } from './common';
+import { Button } from '../design/ui';
+import { Feedback, Panel, Score, Seg, toneOf, type Tone } from './common';
 
 const ROLES: Role[] = ['passeur', 'r4', 'central', 'pointu', 'libero'];
 const MODES: [Mode, string][] = [['rotations', 'Rotations'], ['libre', 'Fautes'], ['quiz', 'Quiz']];
@@ -20,7 +21,7 @@ export function TopBar() {
         <span className="brand-mark" aria-hidden="true" />
         <div>
           <h1>Rotations Volley 3D</h1>
-          <p>Système 5-1 avec libéro · règles FIVB</p>
+          <p className="vb-eyebrow">Système 5-1 avec libéro · règles FIVB</p>
         </div>
       </div>
       <nav className="modes" role="tablist" aria-label="Mode">
@@ -36,11 +37,11 @@ export function RotationPanel() {
   const s = useStore();
   if (s.mode === 'quiz' || (s.mode === 'libre' && s.sub === 'find')) return null;
   return (
-    <section className="panel" id="panel-rot">
+    <Panel id="panel-rot">
       <div className="field">
         <div className="field-head">
-          <span className="lbl">Rotation</span>
-          <button type="button" className="btn small" id="btn-turn" title="Passer à la rotation suivante (flèche droite)" onClick={() => s.turn(1)}>Tourner ↻</button>
+          <span className="vb-eyebrow">Rotation</span>
+          <Button size="small" id="btn-turn" icon="arrow" title="Passer à la rotation suivante (flèche droite)" onClick={() => s.turn(1)}>Tourner</Button>
         </div>
         <div className="rotstrip" id="rotstrip">
           {ORDER.map((rot, i) => (
@@ -52,7 +53,7 @@ export function RotationPanel() {
         </div>
       </div>
       <div className="field">
-        <span className="lbl">Situation</span>
+        <span className="vb-eyebrow">Situation</span>
         <Seg<Situation> id="seg-sit" label="Situation" value={s.sit} onChange={s.setSit} options={[
           { value: 'recoit', label: 'On reçoit', id: 'sit-recoit' },
           { value: 'sert', label: 'On sert', id: 'sit-sert' },
@@ -60,22 +61,22 @@ export function RotationPanel() {
       </div>
       {s.mode === 'rotations' && (
         <div className="field" id="field-phase">
-          <span className="lbl">Moment</span>
+          <span className="vb-eyebrow">Moment</span>
           <Seg<Phase> id="seg-phase" label="Moment" value={s.phase} onChange={s.setPhase} options={[
             { value: 'service', label: 'Au service', id: 'ph-service' },
             { value: 'jeu', label: 'En jeu', id: 'ph-jeu' },
           ]} />
           <div className="btnrow">
-            <button type="button" className="btn primary grow" id="btn-play" disabled={!s.ready} onClick={() => (s.playing ? s.stopAction() : s.playAction())}>
-              {s.playing ? '■ Arrêter' : s.phase === 'jeu' ? "↺ Rejouer l'action" : "▶ Jouer l'action"}
-            </button>
-            <button type="button" className="btn" id="btn-speed" title="Vitesse de l'animation" onClick={s.toggleSpeed}>
+            <Button variant="primary" className="grow" id="btn-play" icon={s.playing ? undefined : 'play'} disabled={!s.ready} onClick={() => (s.playing ? s.stopAction() : s.playAction())}>
+              {s.playing ? 'Arrêter' : s.phase === 'jeu' ? "Rejouer l'action" : "Jouer l'action"}
+            </Button>
+            <Button id="btn-speed" title="Vitesse de l'animation" onClick={s.toggleSpeed}>
               Vitesse {s.speed === 1 ? '1×' : '0,5×'}
-            </button>
+            </Button>
           </div>
         </div>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -86,13 +87,13 @@ function findFeedback(s: AppState): { tone: Tone; title: string; lines: string[]
   if (fq.found) {
     return {
       tone: 'ok', title: fq.tries === 1 ? 'Trouvé du premier coup' : 'Trouvé',
-      lines: [sc.msg, `${PLAYERS[sc.moved].code} a franchi la ligne. Glisse-le dans sa zone verte pour corriger.`],
+      lines: [sc.msg, `${PLAYERS[sc.moved].code} a franchi la ligne. Glisse-le dans sa zone blanche pour corriger.`],
     };
   }
   if (fq.probe) {
     return {
-      tone: 'warn', title: 'Pas lui',
-      lines: [`${PLAYERS[fq.probe].code} respecte ses voisins : il est bien dans sa zone verte.`, 'Cherche encore : une seule paire de joueurs est en faute.'],
+      tone: 'near', title: 'Pas lui',
+      lines: [`${PLAYERS[fq.probe].code} respecte ses voisins : il est bien dans sa zone blanche.`, 'Cherche encore : une seule paire de joueurs est en faute.'],
     };
   }
   return null;
@@ -105,7 +106,7 @@ export function FaultsPanel() {
   const fb = find ? findFeedback(s) : null;
   const faults = find ? [] : formationCheck(s).faults;
   return (
-    <section className="panel" id="panel-libre">
+    <Panel id="panel-libre">
       <Seg<Sub> id="seg-sub" label="Exercice" value={s.sub} onChange={s.setSub} options={[
         { value: 'find', label: 'Trouve la faute', id: 'sub-find' },
         { value: 'sandbox', label: 'Bac à sable', id: 'sub-sandbox' },
@@ -113,11 +114,11 @@ export function FaultsPanel() {
       {find ? (
         <div className="field" id="find-box">
           <div className="qcard">
-            <span className="lbl" id="f-eyebrow">Situation {fq.n}</span>
-            <h3 id="f-title">{fq.sc ? fr(`${fq.sc.rot} · ${SIT_LABEL[fq.sc.sit]}`) : ''}</h3>
+            <span className="vb-eyebrow" id="f-eyebrow">Situation {fq.n}</span>
+            <h3 id="f-title" className="vb-marker">{fq.sc ? fr(`${fq.sc.rot} · ${SIT_LABEL[fq.sc.sit]}`) : ''}</h3>
             <p>Une faute de position s'est glissée au moment du service. Clique sur un des deux joueurs en faute.</p>
           </div>
-          {fb && <Feedback id="f-feedback" {...fb} />}
+          {fb && <Feedback id="f-feedback" {...fb} streak={fq.found && fq.tries === 1 ? fq.streak : 0} />}
           <Score items={[['Série', fq.streak], ['Record', fq.best], ['Du 1er coup', `${fq.ok}/${fq.total}`]]} />
         </div>
       ) : (
@@ -131,10 +132,10 @@ export function FaultsPanel() {
         </div>
       )}
       <div className="btnrow">
-        {(!find || fq.found) && <button type="button" className="btn" id="btn-reset" onClick={s.resetLibre}>Remettre le placement type</button>}
-        {find && <button type="button" className={`btn grow${fq.found ? ' primary' : ''}`} id="btn-fnext" onClick={s.newFault}>Nouvelle situation</button>}
+        {(!find || fq.found) && <Button id="btn-reset" onClick={s.resetLibre}>Remettre le placement type</Button>}
+        {find && <Button variant={fq.found ? 'primary' : 'secondary'} className="grow" id="btn-fnext" onClick={s.newFault}>Nouvelle situation</Button>}
       </div>
-    </section>
+    </Panel>
   );
 }
 
@@ -143,9 +144,9 @@ export function QuizPanel() {
   if (s.mode !== 'quiz') return null;
   const qz = s.quiz, q = qz.q;
   return (
-    <section className="panel" id="panel-quiz">
+    <Panel id="panel-quiz">
       <div className="field">
-        <span className="lbl">Ton poste</span>
+        <span className="vb-eyebrow">Ton poste</span>
         <div className="chips" id="quiz-roles">
           {ROLES.map((r) => (
             <button key={r} type="button" id={`role-${r}`} aria-pressed={qz.role === r} onClick={() => s.setRole(r)}>{ROLE_LABEL[r]}</button>
@@ -153,7 +154,7 @@ export function QuizPanel() {
         </div>
       </div>
       <div className="field">
-        <span className="lbl">Questions</span>
+        <span className="vb-eyebrow">Questions</span>
         <Seg<QuizType> id="seg-qtype" label="Type de questions" value={qz.type} onChange={s.setQuizType} options={[
           { value: 'service', label: 'Au service', id: 'qt-service' },
           { value: 'jeu', label: 'En jeu', id: 'qt-jeu' },
@@ -162,20 +163,20 @@ export function QuizPanel() {
       </div>
       {q && (
         <div className="qcard">
-          <span className="lbl" id="q-eyebrow">Question {qz.n}</span>
+          <span className="vb-eyebrow" id="q-eyebrow">Question {qz.n}</span>
           <h3 id="q-title">{fr(questionTitle(q))}</h3>
           <p id="q-text">{fr(questionText(q))}</p>
           {qz.hint && <p className="hint" id="q-hint">{fr(questionHint(q))}</p>}
         </div>
       )}
-      {qz.answered && qz.res && <Feedback id="q-feedback" tone={toneOf(qz.res.level)} title={qz.res.title} lines={qz.res.lines} />}
+      {qz.answered && qz.res && <Feedback id="q-feedback" tone={toneOf(qz.res.level)} title={qz.res.title} lines={qz.res.lines} streak={qz.streak} />}
       <div className="btnrow">
-        <button type="button" className="btn" id="btn-hint" disabled={qz.answered || qz.hint} onClick={s.showHint}>Indice</button>
-        <button type="button" className="btn" id="btn-reveal" disabled={qz.answered} onClick={s.reveal}>Voir la réponse</button>
-        <button type="button" className={`btn grow${qz.answered ? ' primary' : ''}`} id="btn-next" onClick={s.newQuestion}>Question suivante</button>
+        <Button id="btn-hint" disabled={qz.answered || qz.hint} onClick={s.showHint}>Indice</Button>
+        <Button id="btn-reveal" disabled={qz.answered} onClick={s.reveal}>Voir la réponse</Button>
+        <Button variant={qz.answered ? 'primary' : 'secondary'} className="grow" id="btn-next" onClick={s.newQuestion}>Question suivante</Button>
       </div>
       <Score items={[['Série', qz.streak], ['Record', qz.best], ['Réussite', `${qz.ok}/${qz.total}`]]} />
-    </section>
+    </Panel>
   );
 }
 
@@ -192,11 +193,11 @@ function Neighbors({ s }: { s: AppState }) {
     : [...box.bounds.map((b) => ({ t: boundText(b, true), ok: b.ok })), { t: 'Les pieds dans le terrain', ok: box.inCourt }];
   return (
     <div className="field nb" id="nb-field">
-      <span className="lbl" id="nb-title">{fr(box.server ? `${code} sert` : `Les lignes de ${code} · zone ${box.zone}`)}</span>
+      <span className="vb-eyebrow" id="nb-title">{fr(box.server ? `${code} sert` : `Les lignes de ${code} · zone ${box.zone}`)}</span>
       <ul className="faults" id="nb-list">
         {rows.map((r) => <li key={r.t} className={r.ok ? 'ok' : ''}>{fr(r.t + (r.ok ? '' : ' : faute'))}</li>)}
       </ul>
-      <p className="kbd">{fr("Chaque voisin trace une ligne au sol, à hauteur de ses pieds. La zone verte est ce qui reste : c'est là que le joueur a le droit d'être.")}</p>
+      <p className="kbd">{fr("Chaque voisin trace une ligne au sol, à hauteur de ses pieds. La zone blanche est ce qui reste : c'est là que le joueur a le droit d'être.")}</p>
     </div>
   );
 }
@@ -210,10 +211,10 @@ export function InfoPanel() {
   if (s.mode === 'libre' && !hideFaults(s)) for (const f of formationCheck(s).faults) f.ids.forEach((id) => bad.add(id));
   const order: PlayerId[] = [...([4, 3, 2, 5, 6, 1] as Zone[]).map((z) => zm[z]), offCourt(rot, sit)];
   return (
-    <section className="panel" id="panel-info">
+    <Panel id="panel-info">
       <div className="info-head">
-        <span className="lbl" id="rot-eyebrow">{fr(`Rotation ${ORDER.indexOf(rot) + 1} sur 6 · ${SIT_LABEL[sit]}`)}</span>
-        <h2 id="rot-title">{rot} · {info.titre}</h2>
+        <span className="vb-eyebrow" id="rot-eyebrow">{fr(`Rotation ${ORDER.indexOf(rot) + 1} sur 6 · ${SIT_LABEL[sit]}`)}</span>
+        <h2 id="rot-title"><span className="vb-marker">{rot}</span> · {info.titre}</h2>
         <p className="meta" id="rot-front">{fr(`Avants : ${codes([4, 3, 2])} · Arrières : ${codes([5, 6, 1])}`)}</p>
       </div>
       <p className="rot-text" id="rot-text">{fr(info[sit])}</p>
@@ -235,7 +236,7 @@ export function InfoPanel() {
           );
         })}
       </ul>
-    </section>
+    </Panel>
   );
 }
 
@@ -252,8 +253,8 @@ export function DisplayPanel() {
   const rules = useStore((s) => s.rules), zones = useStore((s) => s.zones), arrows = useStore((s) => s.arrows);
   const setToggle = useStore((s) => s.setToggle);
   return (
-    <section className="panel" id="panel-display">
-      <span className="lbl">Affichage</span>
+    <Panel id="panel-display">
+      <span className="vb-eyebrow">Affichage</span>
       <Toggle id="tg-rules" label="Règles de position (7 voisinages)" checked={rules} onChange={(on) => setToggle('rules', on)} />
       <Toggle id="tg-zones" label="Numéros de zone" checked={zones} onChange={(on) => setToggle('zones', on)} />
       <Toggle id="tg-arrows" label="Trajets après le service" checked={arrows} onChange={(on) => setToggle('arrows', on)} />
@@ -266,6 +267,6 @@ export function DisplayPanel() {
         <span><i className="sw sw-box" />Zone autorisée</span>
       </div>
       <p className="kbd">{fr("Clavier : ← → rotations · Espace jouer l'action · 1 2 3 caméras")}</p>
-    </section>
+    </Panel>
   );
 }

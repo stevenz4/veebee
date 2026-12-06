@@ -1,6 +1,6 @@
 import { PLAYERS, ZONE_RULES } from './data';
 import { isFront, zoneOf, zonesOnCourt } from './rules';
-import type { Phase, PlayerId, Role, RotationId, Situation } from './types';
+import type { Phase, PlayerId, RelationResult, Role, RotationId, Situation } from './types';
 
 export const SIT_LABEL: Record<Situation, string> = { recoit: 'On reçoit', sert: 'On sert' };
 export const PHASE_LABEL: Record<Phase, string> = { service: 'Au service', jeu: 'En jeu' };
@@ -65,6 +65,15 @@ export function roleHint(sit: Situation, id: PlayerId): string {
     return "l'attaque se prépare : avant à gauche ou à droite, arrière au fond.";
   }
   return 'en défense, les avants contrent au filet et les arrières se partagent les zones 1, 6 et 5.';
+}
+
+/** What a player at fault says about himself: "Oups ! Je suis devant R4·1." */
+export function confessText(rel: RelationResult, id: PlayerId): string {
+  const other = PLAYERS[id === rel.ida ? rel.idb : rel.ida].code;
+  const word = id === rel.idb
+    ? (rel.type === 'depth' ? 'devant' : 'à gauche de')
+    : (rel.type === 'depth' ? 'derrière' : 'à droite de');
+  return `Oups ! Je suis ${word} ${other}.`;
 }
 
 /** French typography: non-breaking space before : ; ? ! » */

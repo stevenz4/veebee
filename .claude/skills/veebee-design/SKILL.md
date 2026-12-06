@@ -19,6 +19,8 @@ stickers, and a court that talks. The 3D scene is part of the system, not an exc
 | `src/design/fonts.ts` | Fredoka and Space Grotesk, bundled with fontsource. Import it once per page. |
 | `design.html` → `src/design/DesignPage.tsx` | The living reference. `npm run dev`, then open http://localhost:5173/design.html. |
 | `public/design/court-target.png` | The target look of the 3D court. |
+| `src/scene/toon.ts` | Toon material, ink outline shells (`hull`), dotted rule texture. Use them for anything new in the scene. |
+| `src/scene/talk.ts`, `src/scene/CourtTalk.tsx` | How the court talks: call `talk.add(key, x, y, z, content)` in a `useFrame`; the HTML layer projects it, keeps it inside the stage and off the other items. |
 
 ## Rules
 

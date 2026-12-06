@@ -18,6 +18,8 @@ export const sim = {
   opps: OPP.recoit.map(body),
   ball: { visible: false, x: 0, y: 1, z: 0 },
   action: null as { plan: ActionPlan; t0: number } | null,
+  /** Seconds into the played action, this frame. */
+  actionT: 0,
   /** The seven neighbour links drawn this frame: null when hidden. */
   links: [] as (RelationResult | null)[],
   badIds: new Set<PlayerId>(),

@@ -59,6 +59,9 @@ export const ui = {
   onFault: palette.white,
   hint: palette.ink,
   onHint: palette.lime,
+  /** The libero's number on his violet jersey, in the player list: large bold text only (WCAG 3:1). */
+  libero: palette.libero,
+  onLibero: palette.white,
 } as const;
 
 /** Fredoka for titles, labels and buttons; Space Grotesk for running text. Both are bundled (fontsource). */
@@ -138,8 +141,17 @@ export const scene = {
   legalZone: palette.white,
   legalZoneOpacity: 0.75,
   focusRing: palette.white,
+  /** Run arrows after the serve and the way back into the legal zone. */
+  arrow: palette.ink,
+  /** Where the quiz answer was clicked: inside the legal zone, too far, or a fault. */
+  marker: { ok: palette.white, far: palette.ink, fault: palette.fault },
+  blobShadow: palette.ink,
   netBand: palette.white,
+  netMesh: palette.ink,
+  /** Antenna bands: ink and white, red is kept for faults. */
+  antenna: [palette.ink, palette.white],
   post: palette.ink,
+  outline: palette.ink,
   ball: [palette.lime, palette.libero],
   label: { bg: palette.ink, text: palette.white, selectedBg: palette.lime, selectedText: palette.ink },
   okTag: { bg: palette.white, text: palette.ink },

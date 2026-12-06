@@ -4,6 +4,7 @@ import { expose } from '../debug';
 import { useStore } from '../state/store';
 import { Arena } from './Arena';
 import { CameraRig, PointerControls, SimDriver } from './Controls';
+import { TalkDriver, TalkFlush, TalkLayer } from './CourtTalk';
 import { Figures } from './Figures';
 import { Arrows, Guides, Marker, RuleLines } from './Overlays';
 
@@ -30,7 +31,6 @@ export function Stage() {
         <NoWebGL>
           <Canvas
             flat
-            shadows="percentage"
             dpr={[1, 2]}
             gl={{ antialias: true }}
             camera={{ fov: 42, near: 0.1, far: 200, position: [6.8, 12.2, 18.5] }}
@@ -48,9 +48,13 @@ export function Stage() {
             <Guides />
             <Arrows />
             <Marker />
+            <TalkDriver />
+            {/* last: everything above has said its words for this frame */}
+            <TalkFlush />
           </Canvas>
         </NoWebGL>
       </div>
+      <TalkLayer />
       {!ready && <div className="stage-msg">Chargement du terrain…</div>}
     </>
   );

@@ -12,7 +12,7 @@ Live site: https://stevenz4.github.io/veebee/
 - **Quiz**: pick your role, click where you stand. A wrong spot shows the broken rule as a red line on the court.
 
 The key idea: each neighbour draws a line on the floor through his own feet. What is left between those lines is the
-player's legal zone (green box). A red link between two players is a broken neighbour rule.
+player's legal zone (white box with a dotted border). A red link between two players is a broken neighbour rule.
 
 ## Run it
 
@@ -31,7 +31,7 @@ npm run build    # type check + production build in dist/
 | --- | --- |
 | `src/domain` | Pure TypeScript: lineup, formations, FIVB 7.4 neighbour check, legal box, fault scenarios, scripted rally, quiz grading. Fully tested, no React or three.js. |
 | `src/state` | Zustand store with every user action, plus `sim.ts`: the per-frame positions and tweens, kept out of React. |
-| `src/scene` | React Three Fiber: hall, court, net, players, rule lines, legal box, camera, pointer input. Text on the court is drawn on canvases. |
+| `src/scene` | React Three Fiber, cel-shaded: hall, court, net, players, rule lines, legal box, camera, pointer input. Player labels and zone numbers are drawn on canvases; stickers, speech bubbles and onomatopoeias are HTML anchored to 3D points (`talk.ts`, `CourtTalk.tsx`). |
 | `src/ui` | The sidebar panels and the HUD over the court. |
 | `src/design` | The design system: tokens, fonts, `vb-*` components and the `design.html` reference page. |
 | `reference/` | The single-file prototype this project was ported from. |
@@ -56,7 +56,7 @@ FIVB rule 7.4 compares neighbours at the moment of the serve, by the position of
 - The libero replaces the back-row central, except when that central serves.
 
 `check()` in `src/domain/rules.ts` returns each relation and a sentence explaining every fault. `legalBox()` turns the same
-relations into the green rectangle, and `nearestLegal()` gives the shortest way back into it.
+relations into the white rectangle, and `nearestLegal()` gives the shortest way back into it.
 
 ## Deploy
 

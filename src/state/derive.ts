@@ -76,9 +76,9 @@ export interface Caption { text: string; soft: boolean }
 function idleCaption(s: AppState): Caption {
   if (s.mode === 'libre') {
     const fq = s.fq;
-    if (s.sub !== 'find') return { text: 'Glisse un joueur : ses lignes et sa zone verte le suivent', soft: true };
+    if (s.sub !== 'find') return { text: 'Glisse un joueur : ses lignes et sa zone blanche le suivent', soft: true };
     if (fq.fixed) return { text: 'Corrigé : placement réglementaire', soft: false };
-    if (fq.found && fq.sc) return { text: `Glisse ${PLAYERS[fq.sc.moved].code} dans sa zone verte`, soft: false };
+    if (fq.found && fq.sc) return { text: `Glisse ${PLAYERS[fq.sc.moved].code} dans sa zone blanche`, soft: false };
     return { text: 'Clique sur un joueur en faute', soft: true };
   }
   if (s.mode === 'quiz') {

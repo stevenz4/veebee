@@ -5,7 +5,7 @@ import { evaluate, newQuestion, reveal, succeeded, type Question, type QuizType 
 import {
   allFaultScenarios, check, fixText, legalBox, nearestLegal, offCourt, onCourt, zonesOnCourt,
 } from './rules';
-import { fr, zoneHint } from './texts';
+import { confessText, fr, zoneHint } from './texts';
 import type { Role, RotationId, Situation, Vec2 } from './types';
 
 const SITS: Situation[] = ['recoit', 'sert'];
@@ -94,6 +94,13 @@ describe('texts', () => {
     expect(zoneHint('P1', 'sert', 'P')).toBe("Tu es en zone 1 et ton équipe sert : c'est toi qui sers.");
   });
 
+  it('lets a player at fault say where he stands', () => {
+    const pos = { ...F.P1.recoit.service, L: [2.5, 0.5] as Vec2 };
+    const rel = check('P1', 'recoit', (id) => pos[id]!).rels.find((r) => !r.ok)!;
+    expect(confessText(rel, 'L')).toBe('Oups ! Je suis devant C1.');
+    expect(confessText(rel, 'C1')).toBe('Oups ! Je suis derrière L.');
+  });
+
   it('applies French typography', () => {
     expect(fr('Attaque !')).toBe('Attaque !');
   });
@@ -111,6 +118,15 @@ describe('rally animation', () => {
     });
     for (let t = 0; t <= plan.dur; t += 0.05) expect(ballAt(plan, t).every(Number.isFinite)).toBe(true);
     expect(plan.caps.at(-1)![0]).toBeLessThan(plan.dur);
+  });
+
+  it.each(CASES)('%s %s: "Pof !" on the serve, then "Smash !" where the ball is hit', (rot, sit) => {
+    const plan = buildAction(rot, sit);
+    expect(plan.bursts.map((b) => b.text)).toEqual(['Pof !', 'Smash !']);
+    for (const b of plan.bursts) {
+      expect(b.t).toBeLessThan(plan.dur);
+      ballAt(plan, b.t).forEach((v, i) => expect(v).toBeCloseTo(b.at[i]));
+    }
   });
 });
 

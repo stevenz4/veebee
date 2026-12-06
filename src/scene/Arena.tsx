@@ -1,66 +1,69 @@
-// The hall: lights, floor with FIVB markings, zone numbers and the net. Nothing here moves.
+// The hall: lights, dotted floor, court, zone numbers and the net. Nothing here moves.
+// "Acide funk": flat token colours, toon shading, ink outlines, no cast shadows.
 import { useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo } from 'react';
-import { Color, DirectionalLight, DoubleSide, LinearSRGBColorSpace, RepeatWrapping } from 'three';
+import { BoxGeometry, CylinderGeometry, DoubleSide, RepeatWrapping, type BufferGeometry, type Material } from 'three';
+import { render3d, scene } from '../design/tokens';
 import { useStore } from '../state/store';
-import { canvasTexture, drawAntenna, drawFloor, drawNetTile, drawZones, makeCanvas } from './draw';
-import { useFonts, useSceneTheme } from './env';
+import { COURT_MARGIN, canvasTexture, drawAntenna, drawCourt, drawFloorDots, drawNetTile, drawZones, makeCanvas } from './draw';
+import { useFonts } from './env';
+import { hull, outlineMaterial, toon } from './toon';
 
 const NET_TOP = 2.43;
 const NET_W = 9.8;
-// The prototype ran on three r128, which read light colours as linear values: keep that ground tint.
-const GROUND = new Color().setRGB(0x3a / 255, 0x46 / 255, 0x52 / 255, LinearSRGBColorSpace);
+const HALL = 160;
+/** Metres covered by one tile of the floor dot pattern. */
+const DOT_TILE = 1.6;
 
 export function Arena() {
-  const theme = useSceneTheme();
   return (
     <>
-      <color attach="background" args={[theme.stage]} />
-      <fog attach="fog" args={[theme.stage, 34, 78]} />
-      <Lights dark={theme.dark} />
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.02} receiveShadow>
-        <planeGeometry args={[160, 160]} />
-        <meshStandardMaterial color={theme.hall} roughness={1} />
-      </mesh>
+      <color attach="background" args={[scene.background]} />
+      <fog attach="fog" args={[scene.background, 40, 95]} />
+      <Lights />
       <Floor />
+      <Court />
       <ZoneNumbers />
       <Net />
     </>
   );
 }
 
-// Intensities are multiplied by π: three now uses physical light units, r128 did not.
-function Lights({ dark }: { dark: boolean }) {
-  const sun = useMemo(() => {
-    const l = new DirectionalLight('#ffffff');
-    l.position.set(5, 18, 9);
-    l.target.position.set(0, 0, 1);
-    l.castShadow = true;
-    l.shadow.mapSize.set(2048, 2048);
-    Object.assign(l.shadow.camera, { left: -13, right: 13, top: 15, bottom: -15, near: 2, far: 50 });
-    l.shadow.camera.updateProjectionMatrix();
-    l.shadow.bias = -0.0004;
-    l.shadow.normalBias = 0.02;
-    return l;
-  }, []);
-  useEffect(() => () => sun.dispose(), [sun]);
+/** Ambient plus one directional light, scaled by π (physical units): lit side = exact token colour. */
+function Lights() {
   return (
     <>
-      <hemisphereLight args={['#ffffff', GROUND]} intensity={(dark ? 0.3 : 0.45) * Math.PI} />
-      <primitive object={sun} intensity={(dark ? 0.72 : 0.6) * Math.PI} />
-      <primitive object={sun.target} />
+      <ambientLight intensity={render3d.ambient * Math.PI} />
+      <directionalLight position={[5, 18, 9]} intensity={render3d.directional * Math.PI} />
     </>
   );
 }
 
 function Floor() {
   const gl = useThree((s) => s.gl);
-  const map = useMemo(() => canvasTexture(drawFloor(), gl), [gl]);
+  const map = useMemo(() => {
+    const t = canvasTexture(drawFloorDots(), gl);
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.repeat.set(HALL / DOT_TILE, HALL / DOT_TILE);
+    return t;
+  }, [gl]);
   useEffect(() => () => map.dispose(), [map]);
   return (
-    <mesh rotation-x={-Math.PI / 2} receiveShadow>
-      <planeGeometry args={[19, 32]} />
-      <meshStandardMaterial map={map} roughness={0.85} />
+    <mesh rotation-x={-Math.PI / 2} position-y={-0.01}>
+      <planeGeometry args={[HALL, HALL]} />
+      <meshBasicMaterial map={map} />
+    </mesh>
+  );
+}
+
+function Court() {
+  const gl = useThree((s) => s.gl);
+  const map = useMemo(() => canvasTexture(drawCourt(), gl), [gl]);
+  useEffect(() => () => map.dispose(), [map]);
+  return (
+    <mesh rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[9 + 2 * COURT_MARGIN, 18 + 2 * COURT_MARGIN]} />
+      <meshBasicMaterial map={map} transparent />
     </mesh>
   );
 }
@@ -86,6 +89,18 @@ function ZoneNumbers() {
   );
 }
 
+/** A solid piece with its ink outline. */
+function Outlined({ geometry, material, position }: { geometry: BufferGeometry; material: Material; position: [number, number, number] }) {
+  const shell = useMemo(() => hull(geometry), [geometry]);
+  useEffect(() => () => shell.dispose(), [shell]);
+  return (
+    <group position={position}>
+      <mesh geometry={geometry} material={material} />
+      <mesh geometry={shell} material={outlineMaterial} />
+    </group>
+  );
+}
+
 function Net() {
   const gl = useThree((s) => s.gl);
   const [mesh, antenna] = useMemo(() => {
@@ -94,42 +109,38 @@ function Net() {
     m.repeat.set(NET_W / 0.1, 10);
     return [m, canvasTexture(drawAntenna(), gl)] as const;
   }, [gl]);
-  useEffect(() => () => { mesh.dispose(); antenna.dispose(); }, [mesh, antenna]);
+  const parts = useMemo(() => ({
+    band: new BoxGeometry(NET_W, 0.07, 0.025),
+    bottom: new BoxGeometry(NET_W, 0.05, 0.02),
+    side: new BoxGeometry(0.05, 1, 0.022),
+    post: new CylinderGeometry(0.07, 0.07, 2.6, 16),
+    bandMat: toon(scene.netBand),
+    postMat: toon(scene.post),
+  }), []);
+  useEffect(() => () => {
+    mesh.dispose();
+    antenna.dispose();
+    for (const p of Object.values(parts)) p.dispose();
+  }, [mesh, antenna, parts]);
   return (
     <group>
       <mesh position={[0, NET_TOP - 0.5, 0]}>
         <planeGeometry args={[NET_W, 1]} />
-        <meshBasicMaterial map={mesh} transparent opacity={0.85} side={DoubleSide} depthWrite={false} />
+        <meshBasicMaterial map={mesh} transparent side={DoubleSide} depthWrite={false} />
       </mesh>
-      <mesh position={[0, NET_TOP - 0.035, 0]} castShadow>
-        <boxGeometry args={[NET_W, 0.07, 0.025]} />
-        <meshStandardMaterial color="#F4F4F0" roughness={0.6} />
-      </mesh>
-      <mesh position={[0, NET_TOP - 0.975, 0]}>
-        <boxGeometry args={[NET_W, 0.05, 0.02]} />
-        <meshStandardMaterial color="#F4F4F0" roughness={0.6} />
-      </mesh>
+      <Outlined geometry={parts.band} material={parts.bandMat} position={[0, NET_TOP - 0.035, 0]} />
+      <mesh geometry={parts.bottom} material={parts.bandMat} position={[0, NET_TOP - 0.975, 0]} />
       {[-1, 1].map((s) => (
         <group key={s}>
-          <mesh position={[s * 4.475, NET_TOP - 0.5, 0]}>
-            <boxGeometry args={[0.05, 1, 0.022]} />
-            <meshStandardMaterial color="#F4F4F0" roughness={0.6} />
-          </mesh>
+          <mesh geometry={parts.side} material={parts.bandMat} position={[s * 4.475, NET_TOP - 0.5, 0]} />
           {/* antenna: 1.8 m, 80 cm above the net */}
-          <mesh position={[s * 4.525, NET_TOP + 0.8 - 0.9, 0]} castShadow>
+          <mesh position={[s * 4.525, NET_TOP + 0.8 - 0.9, 0]}>
             <cylinderGeometry args={[0.013, 0.013, 1.8, 10]} />
-            <meshStandardMaterial map={antenna} roughness={0.5} />
+            <meshBasicMaterial map={antenna} />
           </mesh>
-          <mesh position={[s * 5.45, 1.3, 0]} castShadow>
-            <cylinderGeometry args={[0.055, 0.055, 2.6, 16]} />
-            <meshStandardMaterial color="#7F8A95" roughness={0.4} metalness={0.3} />
-          </mesh>
+          <Outlined geometry={parts.post} material={parts.postMat} position={[s * 5.45, 1.3, 0]} />
         </group>
       ))}
-      <mesh rotation-z={Math.PI / 2} position={[0, NET_TOP + 0.01, 0]}>
-        <cylinderGeometry args={[0.006, 0.006, 10.9, 6]} />
-        <meshStandardMaterial color="#2A2F35" />
-      </mesh>
     </group>
   );
 }
