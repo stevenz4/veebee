@@ -33,9 +33,18 @@ npm run build    # type check + production build in dist/
 | `src/state` | Zustand store with every user action, plus `sim.ts`: the per-frame positions and tweens, kept out of React. |
 | `src/scene` | React Three Fiber: hall, court, net, players, rule lines, legal box, camera, pointer input. Text on the court is drawn on canvases. |
 | `src/ui` | The sidebar panels and the HUD over the court. |
+| `src/design` | The design system: tokens, fonts, `vb-*` components and the `design.html` reference page. |
 | `reference/` | The single-file prototype this project was ported from. |
 
-Stack: Vite, React 19, TypeScript, three.js with @react-three/fiber, Zustand, Vitest.
+Stack: Vite, React 19, TypeScript, three.js with @react-three/fiber, Zustand, Motion, Vitest.
+
+### Design system
+
+"Acide funk": lime court, paper, black ink, dots, tilted stickers and a court that talks.
+
+- `src/design/tokens.ts` holds every colour, font, shape, spring and 3D rendering rule, for the CSS and for three.js.
+- `design.html` is the living reference: run `npm run dev` and open http://localhost:5173/design.html.
+- `.claude/skills/veebee-design/SKILL.md` gives the rules to Claude Code, so new work follows the system.
 
 ### The rules in code
 
