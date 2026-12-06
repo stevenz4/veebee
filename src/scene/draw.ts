@@ -111,11 +111,11 @@ export function drawZones(c: HTMLCanvasElement) {
   for (const [z, x, d] of spots) g.fillText(String(z), (x + 4.5) * S, d * S + 10);
 }
 
-/** Name label above a player: "R4·1  Z2", ink pill, lime with a hard shadow when selected. Never tilted. */
+/** Name label above a player: "R4·1", or "C2 · banc" off court; ink pill, lime with a hard shadow when selected. Never tilted. */
 export function drawLabel(c: HTMLCanvasElement, id: PlayerId, selected: boolean, zone: Zone | 0) {
   const g = ctx(c), W = 256, H = 128;
   g.clearRect(0, 0, W, H);
-  const text = `${PLAYERS[id].code}${zone ? `  Z${zone}` : ' · banc'}`;
+  const text = zone ? PLAYERS[id].code : `${PLAYERS[id].code} · banc`;
   g.font = `700 44px ${FONT}`;
   const border = shape.border.thick * 2, shadow = selected ? shape.shadow.chip * 2 : 0;
   const bh = 66, bw = Math.min(W - 8 - shadow, g.measureText(text).width + 44), bx = (W - bw - shadow) / 2, by = 20;

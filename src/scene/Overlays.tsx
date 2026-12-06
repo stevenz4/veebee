@@ -37,7 +37,10 @@ function setFault(l: ReturnType<typeof faultLine>, ax: number, az: number, bx: n
   setSeg(l.red, ax, az, bx, bz, render3d.faultLine.width * scale);
 }
 
-/** The seven neighbour links (FIVB 7.4): ink dots when respected, red with a fault sticker when broken. */
+/**
+ * The seven neighbour links (FIVB 7.4). A broken one is always red, with a fault sticker. A respected one is drawn
+ * in ink dots only around the focused player, to show who his neighbours are without cluttering the court.
+ */
 export function RuleLines() {
   const links = useMemo(() => RELATIONS.map(() => ({ dots: dotsMesh(0.009), bad: faultLine(0.01) })), []);
   useEffect(() => () => links.forEach((l) => disposeMeshes(l.dots, l.bad.ink, l.bad.red)), [links]);
@@ -46,7 +49,8 @@ export function RuleLines() {
     const focus = focusId(useStore.getState());
     links.forEach((l, i) => {
       const rel = sim.links[i], bad = !!rel && !rel.ok;
-      l.dots.visible = !!rel && rel.ok;
+      const mine = !!rel && !!focus && (rel.ida === focus || rel.idb === focus);
+      l.dots.visible = !!rel && rel.ok && mine;
       l.bad.ink.visible = l.bad.red.visible = bad;
       if (!rel) return;
       const a = sim.players[rel.ida], b = sim.players[rel.idb];
@@ -57,9 +61,7 @@ export function RuleLines() {
         talk.add(`rule-${i}`, (a.x + b.x) / 2, 0.3, (a.z + b.z) / 2, { kind: 'sticker', tone: 'fault', icon: 'alert', text, angle: stickerAngle(i) });
         return;
       }
-      const strong = !focus || rel.ida === focus || rel.idb === focus;
-      setDots(l.dots, a.x, a.z, b.x, b.z, strong ? 0.11 : 0.08);
-      mat(l.dots).opacity = strong ? 1 : 0.4;
+      if (mine) setDots(l.dots, a.x, a.z, b.x, b.z, 0.11);
     });
   });
 

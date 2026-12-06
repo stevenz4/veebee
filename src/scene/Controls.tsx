@@ -206,9 +206,22 @@ export function PointerControls() {
         try { el.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
       }
     };
+    /** A pointer over a player you can click: hover is checked at most once per frame. */
+    let hover = 0;
+    const pickable = (s: Store, id: PlayerId | null) =>
+      !!id && s.mode !== 'quiz' && (!hideFaults(s) || !!zoneOf(zonesOnCourt(s.rot, s.sit), id));
+    const onHover = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.buttons || hover) return;
+      hover = requestAnimationFrame(() => {
+        hover = 0;
+        aim(e);
+        el.style.cursor = pickable(useStore.getState(), hitPlayer()) ? 'pointer' : '';
+      });
+    };
     const onMove = (e: PointerEvent) => {
       const s = useStore.getState();
-      if (!s.dragging) return;
+      if (!s.dragging) { onHover(e); return; }
+      el.style.cursor = '';
       aim(e);
       const v = floorPoint();
       if (v) s.dragMove(clamp(v.x, -8.5, 8.5), clamp(v.z, 0.25, 14.5));
@@ -245,6 +258,7 @@ export function PointerControls() {
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onCancel);
+      cancelAnimationFrame(hover);
     };
   }, [gl, camera, scene]);
 
