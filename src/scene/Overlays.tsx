@@ -16,6 +16,16 @@ import { dotTexture, fitDots } from './toon';
 
 const mat = (m: Mesh) => m.material as MeshBasicMaterial;
 
+/**
+ * Floor marks are transparent and almost on the same plane, so three's depth sort can flip them:
+ * draw them in a fixed order instead, legal zone first, neighbour links and the way back on top.
+ */
+const LAYER = { box: 1, edge: 2, link: 3, fix: 4 } as const;
+function layer<T extends Mesh>(m: T, order: number): T {
+  m.renderOrder = order;
+  return m;
+}
+
 /** A row of ink dots on the floor: a respected rule, a bound of the legal zone. */
 function dotsMesh(y: number) {
   const m = new Mesh(GEO.seg, new MeshBasicMaterial({ map: dotTexture(), transparent: true, depthWrite: false }));
@@ -42,7 +52,12 @@ function setFault(l: ReturnType<typeof faultLine>, ax: number, az: number, bx: n
  * in ink dots only around the focused player, to show who his neighbours are without cluttering the court.
  */
 export function RuleLines() {
-  const links = useMemo(() => RELATIONS.map(() => ({ dots: dotsMesh(0.009), bad: faultLine(0.01) })), []);
+  const links = useMemo(() => RELATIONS.map(() => {
+    const bad = faultLine(0.01);
+    layer(bad.ink, LAYER.link);
+    layer(bad.red, LAYER.link);
+    return { dots: layer(dotsMesh(0.009), LAYER.link), bad };
+  }), []);
   useEffect(() => () => links.forEach((l) => disposeMeshes(l.dots, l.bad.ink, l.bad.red)), [links]);
 
   useFrame(() => {
@@ -79,19 +94,24 @@ export function RuleLines() {
 }
 
 /**
- * The focused player's legal zone (white box, dotted ink border), the position lines that bound it,
- * each tagged with the neighbour who draws it, and when he is outside, the shortest way back in.
+ * The focused player's legal zone (white box, dotted ink border), each side tagged with the neighbour
+ * who draws it. A side he crosses is drawn in red across the court; when he is outside, the shortest way back in.
  */
 export function Guides() {
   const g = useMemo(() => ({
-    box: segMesh(scene.legalZone, scene.legalZoneOpacity, 0.006),
-    edges: [0, 1, 2, 3].map(() => dotsMesh(0.007)),
-    lines: [0, 1, 2].map(() => ({ dots: dotsMesh(0.0085), bad: faultLine(0.0085) })),
-    fixLine: segMesh(scene.arrow, 1, 0.0095),
-    fixRing: new Mesh(GEO.smallRing, new MeshBasicMaterial({ color: scene.arrow, transparent: true, depthWrite: false })),
+    box: layer(segMesh(scene.legalZone, scene.legalZoneOpacity, 0.006), LAYER.box),
+    edges: [0, 1, 2, 3].map(() => layer(dotsMesh(0.007), LAYER.edge)),
+    lines: [0, 1, 2].map(() => {
+      const bad = faultLine(0.0085);
+      layer(bad.ink, LAYER.edge);
+      layer(bad.red, LAYER.edge);
+      return { bad };
+    }),
+    fixLine: layer(segMesh(scene.arrow, 1, 0.0095), LAYER.fix),
+    fixRing: layer(new Mesh(GEO.smallRing, new MeshBasicMaterial({ color: scene.arrow, transparent: true, depthWrite: false })), LAYER.fix),
   }), []);
   useEffect(() => () => {
-    disposeMeshes(g.box, ...g.edges, ...g.lines.flatMap((l) => [l.dots, l.bad.ink, l.bad.red]), g.fixLine, g.fixRing);
+    disposeMeshes(g.box, ...g.edges, ...g.lines.flatMap((l) => [l.bad.ink, l.bad.red]), g.fixLine, g.fixRing);
   }, [g]);
 
   useFrame(() => {
@@ -111,14 +131,12 @@ export function Guides() {
     }
     g.lines.forEach((l, i) => {
       const b = box?.bounds[i];
-      l.dots.visible = !!b && b.ok;
       l.bad.ink.visible = l.bad.red.visible = !!b && !b.ok;
       if (!b) return;
       // tags sit in the free zone: right side for depth lines (the bench is on the left), behind the end line for side lines
       const [ax, az, bx, bz] = b.axis === 'z' ? [-4.5, b.value, 4.5, b.value] : [b.value, 0, b.value, 9];
       const [tx, tz] = b.axis === 'z' ? [5.9, b.value] : [b.value, 9.6];
-      if (b.ok) setDots(l.dots, ax, az, bx, bz, 0.08);
-      else setFault(l.bad, ax, az, bx, bz, 0.5);
+      if (!b.ok) setFault(l.bad, ax, az, bx, bz, 0.5);
       const text = boundText(b);
       talk.add(`bound-${i}`, tx, 0.05, tz, b.ok
         ? { kind: 'chip', tone: 'ok', text }
@@ -140,7 +158,6 @@ export function Guides() {
       {g.edges.map((e, i) => <primitive key={`e${i}`} object={e} />)}
       {g.lines.map((l, i) => (
         <group key={`l${i}`}>
-          <primitive object={l.dots} />
           <primitive object={l.bad.ink} />
           <primitive object={l.bad.red} />
         </group>
@@ -152,12 +169,13 @@ export function Guides() {
 }
 
 /** A flat segment on the floor, declared once and never animated. */
-function FloorSeg({ a, b, w, y, material }: { a: Vec2; b: Vec2; w: number; y: number; material: MeshBasicMaterial }) {
+function FloorSeg({ a, b, w, y, material, order = LAYER.link }: { a: Vec2; b: Vec2; w: number; y: number; material: MeshBasicMaterial; order?: number }) {
   const dx = b[0] - a[0], dz = b[1] - a[1];
   return (
     <mesh
       geometry={GEO.seg}
       material={material}
+      renderOrder={order}
       position={[(a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2]}
       rotation-y={-Math.atan2(dz, dx)}
       scale={[Math.max(Math.hypot(dx, dz), 0.001), 1, w]}
@@ -197,7 +215,7 @@ export function Arrows() {
         return (
           <group key={id}>
             {dashes.map(([p, q], i) => <FloorSeg key={i} a={p} b={q} w={on ? 0.075 : 0.05} y={0.008} material={material} />)}
-            <mesh geometry={GEO.arrowHead} material={material} position={[head[0], 0.008, head[1]]} rotation-y={angle} />
+            <mesh geometry={GEO.arrowHead} material={material} renderOrder={LAYER.link} position={[head[0], 0.008, head[1]]} rotation-y={angle} />
           </group>
         );
       })}
@@ -215,9 +233,9 @@ export function Marker() {
   material.color.set(level === 'faute' ? scene.marker.fault : level === 'loin' ? scene.marker.far : scene.marker.ok);
   return (
     <group position={[at[0], 0, at[1]]}>
-      <mesh geometry={GEO.markerRing} material={material} position-y={0.015} />
-      <FloorSeg a={[-0.2, -0.2]} b={[0.2, 0.2]} w={0.05} y={0.016} material={material} />
-      <FloorSeg a={[-0.2, 0.2]} b={[0.2, -0.2]} w={0.05} y={0.016} material={material} />
+      <mesh geometry={GEO.markerRing} material={material} renderOrder={LAYER.fix} position-y={0.015} />
+      <FloorSeg a={[-0.2, -0.2]} b={[0.2, 0.2]} w={0.05} y={0.016} material={material} order={LAYER.fix} />
+      <FloorSeg a={[-0.2, 0.2]} b={[0.2, -0.2]} w={0.05} y={0.016} material={material} order={LAYER.fix} />
     </group>
   );
 }
