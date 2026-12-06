@@ -78,7 +78,8 @@ export function TalkDriver() {
 export function TalkFlush() {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
-  useFrame(() => talk.flush(camera, size.width, size.height));
+  const canvas = useThree((s) => s.gl.domElement);
+  useFrame(() => talk.flush(camera, size.width, size.height, canvas));
   return null;
 }
 

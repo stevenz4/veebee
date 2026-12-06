@@ -55,6 +55,8 @@ export interface AppState {
   rules: boolean;
   zones: boolean;
   arrows: boolean;
+  /** Corner map of the base positions. */
+  basemap: boolean;
   cam: Cam;
   speed: 1 | 0.5;
   /** Positions moved by hand in the Fautes mode. */
@@ -81,7 +83,7 @@ interface Actions {
   setPhase(phase: Phase): void;
   select(id: PlayerId): void;
   setCam(cam: Cam): void;
-  setToggle(key: 'rules' | 'zones' | 'arrows', on: boolean): void;
+  setToggle(key: 'rules' | 'zones' | 'arrows' | 'basemap', on: boolean): void;
   playAction(): void;
   stopAction(silent?: boolean): void;
   finishAction(): void;
@@ -171,6 +173,7 @@ export const useStore = create<Store>()((set, get) => {
     rules: true,
     zones: true,
     arrows: true,
+    basemap: true,
     cam: 'tribune',
     speed: 1,
     libre: null,

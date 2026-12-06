@@ -32,6 +32,16 @@ describe('formations at the serve', () => {
   });
 });
 
+describe('reception', () => {
+  // P1 and P4: the back-row player in zone 1 hides behind his zone-2 partner, the receiver on the right.
+  it.each([['P1', 'P', 'R41'], ['P4', 'PT', 'R42']] as const)('%s: %s hides behind %s, the libero receives in the middle', (rot, hidden, front) => {
+    const f = F[rot].recoit.service;
+    expect(f[front]![0]).toBeGreaterThan(f.L![0]);
+    expect(f[hidden]![0]).toBeGreaterThan(f.L![0]);
+    expect(Math.abs(f[hidden]![0] - f[front]![0])).toBeLessThan(1.5);
+  });
+});
+
 describe('rotations', () => {
   it('turn clockwise: 2 → 1 → 6 → 5 → 4 → 3 → 2', () => {
     const next = { 1: 2, 6: 1, 5: 6, 4: 5, 3: 4, 2: 3 } as const;

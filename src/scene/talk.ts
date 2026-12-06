@@ -26,6 +26,8 @@ const frame: TalkItem[] = [];
 /** Last anchor of every key, kept after it leaves so its exit animation stays in place. */
 const anchors = new Map<string, Vector3>();
 const elements = new Map<string, HTMLElement>();
+/** HUD boxes over the stage that the court's words must not cover. */
+const obstacles = new Map<string, HTMLElement>();
 let signature = '';
 
 /** What React renders over the court. */
@@ -43,7 +45,7 @@ export const talk = {
     else anchors.set(key, new Vector3(x, y, z));
   },
   /** End of a frame: publish the list if it changed, then place every anchor on screen. */
-  flush(camera: Camera, width: number, height: number) {
+  flush(camera: Camera, width: number, height: number, canvas?: HTMLElement) {
     const sig = JSON.stringify(frame);
     if (sig !== signature) {
       signature = sig;
@@ -51,6 +53,13 @@ export const talk = {
     }
     const k = width < SMALL ? SMALL_SCALE : 1;
     placed.length = 0;
+    if (canvas && obstacles.size) {
+      const o = canvas.getBoundingClientRect();
+      for (const el of obstacles.values()) {
+        const r = el.getBoundingClientRect();
+        placed.push({ l: r.left - o.left - GAP, t: r.top - o.top - GAP, r: r.right - o.left + GAP, b: r.bottom - o.top + GAP });
+      }
+    }
     // This frame's items first, in the order they were said: the first ones keep their spot.
     const keys = [...frame.map((i) => i.key), ...[...elements.keys()].filter((key) => !frame.some((i) => i.key === key))];
     for (const key of keys) {
@@ -65,6 +74,11 @@ export const talk = {
       el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${k})`;
       el.style.visibility = 'visible';
     }
+  },
+  /** Ref callback for a HUD box that the court's words stay off. */
+  avoid: (key: string) => (el: HTMLElement | null) => {
+    if (el) obstacles.set(key, el);
+    else obstacles.delete(key);
   },
   /** Ref callback for the element that follows the anchor `key`. */
   anchor: (key: string) => (el: HTMLElement | null) => {

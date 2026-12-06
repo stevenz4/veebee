@@ -251,6 +251,7 @@ function Toggle({ id, label, checked, onChange }: { id: string; label: string; c
 
 export function DisplayPanel() {
   const rules = useStore((s) => s.rules), zones = useStore((s) => s.zones), arrows = useStore((s) => s.arrows);
+  const basemap = useStore((s) => s.basemap);
   const setToggle = useStore((s) => s.setToggle);
   return (
     <Panel id="panel-display">
@@ -258,6 +259,7 @@ export function DisplayPanel() {
       <Toggle id="tg-rules" label="Règles de position (7 voisinages)" checked={rules} onChange={(on) => setToggle('rules', on)} />
       <Toggle id="tg-zones" label="Numéros de zone" checked={zones} onChange={(on) => setToggle('zones', on)} />
       <Toggle id="tg-arrows" label="Trajets après le service" checked={arrows} onChange={(on) => setToggle('arrows', on)} />
+      <Toggle id="tg-basemap" label="Positions de base (mini-carte)" checked={basemap} onChange={(on) => setToggle('basemap', on)} />
       <div className="legend">
         <span><i className="sw sw-team" />Ton équipe</span>
         <span><i className="sw sw-libero" />Libéro</span>

@@ -7,6 +7,7 @@ import { Icon, RotationAnnouncement } from '../design/ui';
 import { fr } from '../domain/texts';
 import { caption, formationCheck, playerCamAllowed, statusText } from '../state/derive';
 import { useStore, type AppState, type Cam } from '../state/store';
+import { BaseMap, baseMapVisible } from './BaseMap';
 import { Seg, toneOf } from './common';
 
 /** A state chip (vb-chip), straight: ok carries the check icon, fault the alert icon. */
@@ -79,7 +80,8 @@ export function Hud() {
           ]}
         />
       </div>
-      <div className="hud hud-bottom" id="caption" aria-live="polite">
+      <BaseMap />
+      <div className={`hud hud-bottom${baseMapVisible(s) ? ' with-map' : ''}`} id="caption" aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
           {text && (
             <motion.span

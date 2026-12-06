@@ -30,7 +30,7 @@ export const SERVE_SPOT: Vec2 = [2.4, 10.2];   // our server, behind the end lin
 export const F: Record<RotationId, Record<Situation, Record<Phase, Formation>>> = {
   P1: {
     recoit: {
-      service: { PT: [-1.6, 0.9], C1: [-0.5, 0.9], R41: [0.2, 5.5], R42: [-2.7, 5.8], L: [2.5, 6.0], P: [3.9, 6.6] },
+      service: { PT: [-1.6, 0.9], C1: [-0.5, 0.9], R42: [-2.7, 5.8], L: [0.1, 6.1], R41: [2.5, 5.5], P: [3.7, 6.7] },
       jeu:     { P: [1.3, 0.6], R41: [-3.7, 3.5], C1: [0.3, 3.0], PT: [3.7, 3.5], R42: [-0.4, 7.0], L: [-2.2, 5.8] }
     },
     sert: {
@@ -60,7 +60,7 @@ export const F: Record<RotationId, Record<Situation, Record<Phase, Formation>>> 
   },
   P4: {
     recoit: {
-      service: { P: [-0.6, 0.7], C2: [0.3, 0.7], R42: [0.9, 5.4], R41: [-2.6, 5.8], L: [2.8, 6.0], PT: [3.9, 6.8] },
+      service: { P: [-0.6, 0.7], C2: [0.3, 0.7], R41: [-2.6, 5.8], L: [0.1, 6.1], R42: [2.5, 5.4], PT: [3.7, 6.8] },
       jeu:     { P: [1.3, 0.6], R42: [-3.7, 3.5], C2: [0.3, 3.0], PT: [3.3, 7.0], R41: [-0.4, 7.0], L: [-2.2, 5.8] }
     },
     sert: {
@@ -92,7 +92,7 @@ export const F: Record<RotationId, Record<Situation, Record<Phase, Formation>>> 
 
 export const INFO: Record<RotationId, { titre: string; recoit: string; sert: string }> = {
   P1: { titre: 'Passeur en zone 1',
-    recoit: "Le passeur part du fond à droite, caché derrière le libéro, et file au filet dès la frappe du serveur. Trois attaquants devant : pointu, C1 et R4·1.",
+    recoit: "Le passeur part du fond à droite, caché derrière R4·1 qui réceptionne à droite, et file au filet dès la frappe du serveur. Trois attaquants devant : pointu, C1 et R4·1.",
     sert: "Le passeur est au service. Devant, le pointu, C1 et R4·1 se resserrent au centre pour permuter dès la frappe." },
   P6: { titre: 'Passeur en zone 6',
     recoit: "Le passeur se colle derrière le pointu, à un mètre du filet : c'est le chemin le plus court vers la cible.",
@@ -101,7 +101,7 @@ export const INFO: Record<RotationId, { titre: string; recoit: string; sert: str
     recoit: "La rotation piège : le passeur se cache derrière C2, au filet côté gauche, puis longe le filet jusqu'à la cible.",
     sert: "C1 sert, donc le libéro reste sur le banc pour ce point : il n'a pas le droit de servir. C1 défend ensuite à gauche, en zone 5." },
   P4: { titre: 'Passeur en zone 4',
-    recoit: "Le passeur est devant, à gauche de C2. Seulement deux attaquants avant (R4·2 et C2) : le pointu attaque depuis la ligne arrière.",
+    recoit: "Le passeur est devant, à gauche de C2. Seulement deux attaquants avant (R4·2 et C2) : le pointu, caché au fond derrière R4·2, attaque depuis la ligne arrière.",
     sert: "Le pointu sert. Devant, le passeur se place à gauche du central, puis permute à droite pour contrer." },
   P3: { titre: 'Passeur en zone 3',
     recoit: "Le passeur est au filet, au centre. Il glisse vers la cible pendant que R4·1 réceptionne à gauche.",
