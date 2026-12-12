@@ -67,7 +67,7 @@ export function TalkDriver() {
   useFrame(() => {
     const s = useStore.getState();
     bursts(s);
-    if (s.playing || s.cam === 'joueur') return;
+    if (s.playing) return;
     findBubbles(s);
     quizThought(s);
   });

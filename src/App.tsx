@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
 import { loadFonts } from './scene/env';
 import { Stage } from './scene/Stage';
-import { playerCamAllowed } from './state/derive';
 import { useStore } from './state/store';
 import { Hud } from './ui/Hud';
 import { DisplayPanel, FaultsPanel, InfoPanel, QuizPanel, RotationPanel, TopBar } from './ui/Panels';
 
-/** ← → change rotation, Space plays the rally, 1 2 3 switch cameras. */
+/** ← → change rotation, Space plays the rally or pauses it, 1 2 switch cameras. */
 function onKey(e: KeyboardEvent) {
   const tag = (e.target as HTMLElement | null)?.tagName ?? '';
   if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -15,13 +14,12 @@ function onKey(e: KeyboardEvent) {
   if (e.key === 'ArrowRight' && canTurn) { s.turn(1); e.preventDefault(); }
   else if (e.key === 'ArrowLeft' && canTurn) { s.turn(-1); e.preventDefault(); }
   else if (e.key === ' ' && s.mode === 'rotations' && tag !== 'BUTTON') {
-    if (s.playing) s.stopAction();
+    if (s.playing) s.togglePause();
     else s.playAction();
     e.preventDefault();
   }
   else if (e.key === '1') s.setCam('tribune');
   else if (e.key === '2') s.setCam('dessus');
-  else if (e.key === '3' && playerCamAllowed(s)) s.setCam('joueur');
 }
 
 export function App() {

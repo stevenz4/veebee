@@ -114,7 +114,7 @@ export function Burst({ children, angle, tone = 'lime', delay = 0 }: { children:
   );
 }
 
-/** "Rotation !" slapped over the court after "Tourner". Render it inside <AnimatePresence> with a key per turn. */
+/** "Rotation !" slapped over the court after "Prochaine position". Render it inside <AnimatePresence> with a key per turn. */
 export function RotationAnnouncement({ rotation }: { rotation: string }) {
   return (
     <motion.div className="vb-announce" role="status" exit={{ opacity: 0, transition: { duration: 0.2 } }}>

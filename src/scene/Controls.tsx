@@ -29,8 +29,11 @@ export function SimDriver() {
 }
 
 function stepAction(now: number, s: Store) {
-  const { plan, t0 } = sim.action!;
-  const t = reducedMotion ? plan.dur : ((now - t0) / 1000) * s.speed;
+  const a = sim.action!, plan = a.plan;
+  // Rally time grows by the frame's duration times the speed, so a new speed or a pause never jumps.
+  if (!s.paused) a.t += (Math.min(now - a.last, 100) / 1000) * s.speed;
+  a.last = now;
+  const t = reducedMotion ? plan.dur : a.t;
   sim.actionT = t;
   for (const [id, track] of Object.entries(plan.T)) {
     const [x, z] = track.at(t);
@@ -73,7 +76,7 @@ const CAMS = {
 } as const;
 
 /** Camera presets pull back on narrow screens so the whole half court stays in view. */
-function camPreset(name: Exclude<Cam, 'joueur'>, aspect: number) {
+function camPreset(name: Cam, aspect: number) {
   const c = CAMS[name], f = aspect < 0.8 ? 1.22 : aspect < 1.25 ? 1.08 : 1;
   const sx = aspect < 0.8 && name === 'tribune' ? -0.6 : 0;
   const t = new Vector3(c.tgt[0] + sx, c.tgt[1], c.tgt[2]);
@@ -111,13 +114,13 @@ export function CameraRig() {
   }, [camera, size]);
 
   useEffect(() => {
-    if (rig.controls) rig.controls.enabled = cam !== 'joueur' && !dragging;
-  }, [cam, dragging]);
+    if (rig.controls) rig.controls.enabled = !dragging;
+  }, [dragging]);
 
   // Glide to the chosen preset; the very first placement is instant.
   useEffect(() => {
     const c = rig.controls;
-    if (!c || cam === 'joueur') { tween.current = null; return; }
+    if (!c) return;
     const pr = camPreset(cam, size.width / size.height);
     if (!placed.current || reducedMotion) {
       camera.position.copy(pr.pos);
@@ -132,18 +135,8 @@ export function CameraRig() {
   }, [cam]);
 
   useFrame(() => {
-    const c = rig.controls, s = useStore.getState();
+    const c = rig.controls;
     if (!c) return;
-    if (s.cam === 'joueur') {
-      // over the shoulder: just behind and above the player, looking across the net
-      const id = s.mode === 'quiz' ? s.quiz.q?.id : s.sel;
-      const p = id ? sim.players[id] : null;
-      if (p) {
-        camera.position.set(p.x * 0.92, 2.75 + p.y * 0.5, p.z + 3.6);
-        camera.lookAt(p.x * 0.55, 1.05, p.z - 7);
-      }
-      return;
-    }
     const tw = tween.current;
     if (tw) {
       const t = Math.min(1, (performance.now() - tw.t0) / 850), k = ease(t);
@@ -192,7 +185,7 @@ export function PointerControls() {
     const endDrag = () => {
       const s = useStore.getState();
       s.dragEnd();
-      if (rig.controls) rig.controls.enabled = s.cam !== 'joueur';
+      if (rig.controls) rig.controls.enabled = true;
     };
 
     const onDown = (e: PointerEvent) => {
@@ -200,7 +193,7 @@ export function PointerControls() {
       aim(e);
       down = { x: e.clientX, y: e.clientY, id: hitPlayer() };
       const s = useStore.getState();
-      if (s.mode === 'libre' && !hideFaults(s) && down.id && zoneOf(zonesOnCourt(s.rot, s.sit), down.id) && s.cam !== 'joueur') {
+      if (s.mode === 'libre' && !hideFaults(s) && down.id && zoneOf(zonesOnCourt(s.rot, s.sit), down.id)) {
         if (rig.controls) rig.controls.enabled = false;
         s.dragStart(down.id);
         try { el.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }

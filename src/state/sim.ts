@@ -17,7 +17,8 @@ export const sim = {
   players: Object.fromEntries(IDS.map((id) => [id, body(F.P1.recoit.service[id] ?? BENCH)])) as Record<PlayerId, Body>,
   opps: OPP.recoit.map(body),
   ball: { visible: false, x: 0, y: 1, z: 0 },
-  action: null as { plan: ActionPlan; t0: number } | null,
+  /** The played rally: t is seconds of rally time, advanced each frame by the speed; last is the previous frame. */
+  action: null as { plan: ActionPlan; t: number; last: number } | null,
   /** Seconds into the played action, this frame. */
   actionT: 0,
   /** The seven neighbour links drawn this frame: null when hidden. */

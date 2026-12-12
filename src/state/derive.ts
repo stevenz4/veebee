@@ -1,7 +1,6 @@
 // Read-only views of the app state, shared by the 3D scene and the panels.
 import { BENCH, F, IDS, PLAYERS } from '../domain/data';
 import { check } from '../domain/rules';
-import { PHASE_LABEL, ROLE_LABEL, SIT_LABEL } from '../domain/texts';
 import type { CheckResult, PlayerId, Vec2 } from '../domain/types';
 import type { AppState } from './store';
 
@@ -35,8 +34,8 @@ export function formationCheck(s: AppState): CheckResult {
 }
 
 /** Whose legal zone is drawn: the selected player, the one being dragged, or the quiz answer. */
-export function guideFocus(s: AppState, panel = false): PlayerId | null {
-  if (s.playing || (!panel && s.cam === 'joueur')) return null;
+export function guideFocus(s: AppState): PlayerId | null {
+  if (s.playing) return null;
   if (s.mode === 'quiz') {
     const q = s.quiz.q;
     return s.quiz.answered && q && q.phase === 'service' ? q.id : null;
@@ -68,9 +67,6 @@ export function hiddenId(s: AppState): PlayerId | null {
   return s.mode === 'quiz' && q && !s.quiz.answered && q.phase === 'service' ? q.id : null;
 }
 
-export const playerCamAllowed = (s: AppState) =>
-  !(s.mode === 'quiz' && !(s.quiz.answered || s.quiz.q?.phase === 'jeu'));
-
 export interface Caption { text: string; soft: boolean }
 
 function idleCaption(s: AppState): Caption {
@@ -86,17 +82,10 @@ function idleCaption(s: AppState): Caption {
       : s.quiz.q?.phase === 'jeu' ? 'Clique là où tu vas après le service' : 'Clique là où tu te places';
     return { text, soft: true };
   }
-  return { text: s.phase === 'service' ? 'Glisser pour tourner · molette ou pincer pour zoomer' : 'Positions après la frappe du service', soft: true };
+  return { text: s.phase === 'service' ? '' : 'Positions après la frappe du service', soft: true };
 }
 
 export function caption(s: AppState): Caption {
   if (s.playing) return { text: s.actionCaption, soft: false };
   return s.flash ?? idleCaption(s);
-}
-
-export function statusText(s: AppState): string {
-  if (s.mode === 'quiz') return `Quiz · ${ROLE_LABEL[s.quiz.role]}`;
-  const phase = s.playing ? 'Action en cours'
-    : s.mode === 'libre' ? (s.sub === 'find' ? 'Trouve la faute' : 'Bac à sable') : PHASE_LABEL[s.phase];
-  return `${s.rot} · ${SIT_LABEL[s.sit]} · ${phase}`;
 }

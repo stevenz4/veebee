@@ -15,7 +15,7 @@ import { moveTo, sim, teleport } from './sim';
 
 export type Mode = 'rotations' | 'libre' | 'quiz';
 export type Sub = 'find' | 'sandbox';
-export type Cam = 'tribune' | 'dessus' | 'joueur';
+export type Cam = 'tribune' | 'dessus';
 
 export interface FindState {
   sc: FaultScenario | null;
@@ -63,8 +63,10 @@ export interface AppState {
   libre: Formation | null;
   dragging: PlayerId | null;
   playing: boolean;
+  /** The played rally is frozen. */
+  paused: boolean;
   actionCaption: string;
-  /** Counts the turns, so each "Tourner" slaps its own "Rotation !" announcement. */
+  /** Counts the turns, so each "Prochaine position" slaps its own "Rotation !" announcement. */
   turns: number;
   /** One-off caption that stays until the next action. */
   flash: Caption | null;
@@ -89,6 +91,7 @@ interface Actions {
   finishAction(): void;
   setActionCaption(text: string): void;
   toggleSpeed(): void;
+  togglePause(): void;
   flashCaption(text: string, soft: boolean): void;
   setSub(sub: Sub): void;
   newFault(): void;
@@ -132,7 +135,7 @@ export const useStore = create<Store>()((set, get) => {
     if (!sim.action) return false;
     sim.action = null;
     sim.ball.visible = false;
-    set({ playing: false });
+    set({ playing: false, paused: false });
     return true;
   }
 
@@ -179,6 +182,7 @@ export const useStore = create<Store>()((set, get) => {
     libre: null,
     dragging: null,
     playing: false,
+    paused: false,
     actionCaption: '',
     turns: 0,
     flash: null,
@@ -200,7 +204,6 @@ export const useStore = create<Store>()((set, get) => {
         mode, flash: null,
         ...(mode === 'libre' && { libre: null, phase: 'service' as Phase }),
         ...(!(mode === 'libre' && s.sub === 'find') && !s.sel && { sel: 'P' as PlayerId }),
-        ...(mode === 'quiz' && s.cam === 'joueur' && { cam: 'tribune' as Cam }),
       });
       if (mode === 'quiz') {
         if (!get().quiz.q) get().newQuestion();
@@ -254,9 +257,9 @@ export const useStore = create<Store>()((set, get) => {
         b.y = 0;
       }
       OPP[s.sit].forEach((p, i) => { teleport(sim.opps[i], p[0], p[1]); sim.opps[i].y = 0; });
-      sim.action = { plan, t0: performance.now() };
+      sim.action = { plan, t: 0, last: performance.now() };
       sim.ball.visible = true;
-      set({ playing: true, actionCaption: captionAt(plan, 0), flash: null });
+      set({ playing: true, paused: false, actionCaption: captionAt(plan, 0), flash: null });
     },
 
     stopAction(silent = false) {
@@ -266,12 +269,13 @@ export const useStore = create<Store>()((set, get) => {
     finishAction() {
       sim.action = null;
       sim.ball.visible = false;
-      set({ playing: false, phase: 'jeu' });
+      set({ playing: false, paused: false, phase: 'jeu' });
       place(0.6);
     },
 
     setActionCaption: (text) => { if (get().actionCaption !== text) set({ actionCaption: text }); },
     toggleSpeed: () => set({ speed: get().speed === 1 ? 0.5 : 1 }),
+    togglePause: () => { if (get().playing) set({ paused: !get().paused }); },
     flashCaption: (text, soft) => set({ flash: { text, soft } }),
 
     setSub(sub) {
@@ -283,7 +287,7 @@ export const useStore = create<Store>()((set, get) => {
     },
 
     newFault() {
-      const { fq, cam } = get();
+      const { fq } = get();
       let sc = faultScenario(), k = 1;
       while (fq.sc && sc.key === fq.sc.key && k < 8) { sc = faultScenario(); k++; }
       const libre: Formation = {};
@@ -291,7 +295,6 @@ export const useStore = create<Store>()((set, get) => {
       set({
         fq: { ...fq, sc, found: false, fixed: false, probe: null, tries: 0, n: fq.n + 1, streak: fq.sc && !fq.found ? 0 : fq.streak },
         rot: sc.rot, sit: sc.sit, phase: 'service', sel: null, libre, flash: null,
-        cam: cam === 'joueur' ? 'tribune' : cam,
       });
       place(0.8);
     },
@@ -321,11 +324,10 @@ export const useStore = create<Store>()((set, get) => {
     },
 
     newQuestion() {
-      const { quiz: qz, cam } = get();
+      const { quiz: qz } = get();
       const q = pickQuestion(qz.role, qz.type, qz.q);
       set({
         quiz: { ...qz, q, answered: false, res: null, hint: false, n: qz.n + 1 }, flash: null,
-        ...(cam === 'joueur' && q?.phase === 'service' && { cam: 'tribune' as Cam }),
       });
       applyQuizScene();
     },

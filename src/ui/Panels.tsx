@@ -41,7 +41,7 @@ export function RotationPanel() {
       <div className="field">
         <div className="field-head">
           <span className="vb-eyebrow">Rotation</span>
-          <Button size="small" id="btn-turn" icon="arrow" title="Passer à la rotation suivante (flèche droite)" onClick={() => s.turn(1)}>Tourner</Button>
+          <Button size="small" id="btn-turn" icon="arrow" title="Passer à la position suivante (flèche droite)" onClick={() => s.turn(1)}>Prochaine position</Button>
         </div>
         <div className="rotstrip" id="rotstrip">
           {ORDER.map((rot, i) => (
@@ -55,8 +55,8 @@ export function RotationPanel() {
       <div className="field">
         <span className="vb-eyebrow">Situation</span>
         <Seg<Situation> id="seg-sit" label="Situation" value={s.sit} onChange={s.setSit} options={[
-          { value: 'recoit', label: 'On reçoit', id: 'sit-recoit' },
-          { value: 'sert', label: 'On sert', id: 'sit-sert' },
+          { value: 'recoit', label: 'Réception', id: 'sit-recoit' },
+          { value: 'sert', label: 'Service', id: 'sit-sert' },
         ]} />
       </div>
       {s.mode === 'rotations' && (
@@ -67,9 +67,18 @@ export function RotationPanel() {
             { value: 'jeu', label: 'En jeu', id: 'ph-jeu' },
           ]} />
           <div className="btnrow">
-            <Button variant="primary" className="grow" id="btn-play" icon={s.playing ? undefined : 'play'} disabled={!s.ready} onClick={() => (s.playing ? s.stopAction() : s.playAction())}>
-              {s.playing ? 'Arrêter' : s.phase === 'jeu' ? "Rejouer l'action" : "Jouer l'action"}
-            </Button>
+            {s.playing ? (
+              <>
+                <Button variant="primary" className="grow" id="btn-pause" icon={s.paused ? 'play' : undefined} onClick={s.togglePause}>
+                  {s.paused ? 'Reprendre' : 'Pause'}
+                </Button>
+                <Button id="btn-play" onClick={() => s.stopAction()}>Arrêter</Button>
+              </>
+            ) : (
+              <Button variant="primary" className="grow" id="btn-play" icon="play" disabled={!s.ready} onClick={s.playAction}>
+                {s.phase === 'jeu' ? 'Rejouer' : 'Jouer'}
+              </Button>
+            )}
             <Button id="btn-speed" title="Vitesse de l'animation" onClick={s.toggleSpeed}>
               Vitesse {s.speed === 1 ? '1×' : '0,5×'}
             </Button>
@@ -182,7 +191,7 @@ export function QuizPanel() {
 
 /** The lines that frame the focused player: one per neighbour, plus the court itself. */
 function Neighbors({ s }: { s: AppState }) {
-  const id = guideFocus(s, true);
+  const id = guideFocus(s);
   if (!id || s.mode === 'quiz') return null;
   const pos = displayPositions(s);
   const box = legalBox(s.rot, s.sit, id, (k) => pos[k]);
@@ -268,7 +277,7 @@ export function DisplayPanel() {
         <span><i className="sw sw-fault" />Faute</span>
         <span><i className="sw sw-box" />Zone autorisée</span>
       </div>
-      <p className="kbd">{fr("Clavier : ← → rotations · Espace jouer l'action · 1 2 3 caméras")}</p>
+      <p className="kbd">{fr("Clavier : ← → positions · Espace jouer ou pause · 1 2 caméras")}</p>
     </Panel>
   );
 }

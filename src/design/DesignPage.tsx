@@ -7,8 +7,8 @@ import { Bubble, Burst, Button, Chip, Label, RotationAnnouncement, Segmented, St
 const COURT_TARGET = `${import.meta.env.BASE_URL}design/court-target.png`;
 const ROTATIONS = ['P1', 'P6', 'P5', 'P4', 'P3', 'P2'] as const;
 const SITUATIONS = [
-  { value: 'recoit', label: 'On reçoit' },
-  { value: 'sert', label: 'On sert' },
+  { value: 'recoit', label: 'Réception' },
+  { value: 'sert', label: 'Service' },
 ] as const;
 const SPRING_USES: Record<SpringName, string> = {
   claque: 'Stickers et onomatopées',
@@ -102,11 +102,11 @@ function Typography() {
     <Section title="Typo">
       <div className="vb-panel dp-card">
         <p className="vb-small dp-strong">Titres · Fredoka Bold</p>
-        <p className="vb-h1">P1 · On reçoit</p>
+        <p className="vb-h1">P1 · Réception</p>
         <p className="vb-small dp-strong">Texte · Space Grotesk</p>
         <p className="vb-text">Le passeur part du fond à droite, caché derrière le libéro, et file au filet dès la frappe du serveur.</p>
         <p className="vb-small dp-strong">Étiquettes · Fredoka SemiBold, capitales</p>
-        <p className="vb-eyebrow">Rotation 1 sur 6 · On reçoit</p>
+        <p className="vb-eyebrow">Rotation 1 sur 6 · Réception</p>
       </div>
     </Section>
   );
@@ -122,9 +122,9 @@ function Components() {
           <p className="vb-eyebrow">Boutons</p>
           <div className="dp-row">
             <Button variant="primary" icon="play">
-              Jouer l'action
+              Jouer
             </Button>
-            <Button>Tourner</Button>
+            <Button>Prochaine position</Button>
           </div>
           <p className="vb-eyebrow">Choix</p>
           <Segmented label="Situation" options={SITUATIONS} value={situation} onChange={setSituation} />
@@ -141,7 +141,7 @@ function Components() {
           <div className="dp-row dp-row--tight">
             <Chip tone="ok">Placement réglementaire</Chip>
             <Chip tone="fault">1 faute de position</Chip>
-            <Chip>P1 · On reçoit · Au service</Chip>
+            <Chip>P1 · Réception · Au service</Chip>
           </div>
           <p className="vb-eyebrow">Étiquettes du terrain : toujours droites</p>
           <div className="dp-row dp-row--tight">
@@ -279,7 +279,7 @@ function Announcement() {
       title="Annonce de rotation"
       action={
         <Button size="small" variant="primary" onClick={rotate}>
-          Tourner
+          Prochaine position
         </Button>
       }
     >

@@ -53,8 +53,8 @@ stickers, and a court that talks. The 3D scene is part of the system, not an exc
 ### The court talks
 - `Bubble`: a player says where he must be. The red variant is a player at fault: "Oups ! Je suis devant R4·1."
 - `Thought`: the quiz question above the player whose place is asked.
-- `Burst`: onomatopoeia during "Jouer l'action": "Pof !" at the serve, "Smash !" at the attack. Lime or white.
-- `RotationAnnouncement`: slapped over the court after "Tourner", for `timing.announceHold` seconds.
+- `Burst`: onomatopoeia during "Jouer": "Pof !" at the serve, "Smash !" at the attack. Lime or white.
+- `RotationAnnouncement`: slapped over the court after "Prochaine position", for `timing.announceHold` seconds.
 - On the court, bubbles, stickers and bursts are HTML overlays above the canvas, anchored to a 3D point projected to the
   screen every frame. Text stays sharp and screen readers can read it. Labels drawn inside the scene stay straight.
 

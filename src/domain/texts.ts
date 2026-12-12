@@ -2,7 +2,7 @@ import { PLAYERS, ZONE_RULES } from './data';
 import { isFront, zoneOf, zonesOnCourt } from './rules';
 import type { Phase, PlayerId, RelationResult, Role, RotationId, Situation } from './types';
 
-export const SIT_LABEL: Record<Situation, string> = { recoit: 'On reçoit', sert: 'On sert' };
+export const SIT_LABEL: Record<Situation, string> = { recoit: 'Réception', sert: 'Service' };
 export const PHASE_LABEL: Record<Phase, string> = { service: 'Au service', jeu: 'En jeu' };
 export const ROLE_LABEL: Record<Role, string> = { passeur: 'Passeur', r4: 'R4', central: 'Central', pointu: 'Pointu', libero: 'Libéro' };
 

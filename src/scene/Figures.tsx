@@ -97,7 +97,6 @@ function Player({ id }: { id: PlayerId }) {
   useEffect(() => () => ringMat.dispose(), [ringMat]);
   const label = useLabel(id);
   const hidden = useStore((s) => hiddenId(s) === id);
-  const showLabel = useStore((s) => s.cam !== 'joueur');
 
   useFrame(() => {
     if (!group.current || !armL.current || !armR.current || !ring.current) return;
@@ -120,7 +119,7 @@ function Player({ id }: { id: PlayerId }) {
         <mesh geometry={GEO.ringInk} material={MAT.ringInk} />
         <mesh geometry={GEO.ring} material={ringMat} position-y={0.001} />
       </group>
-      <sprite scale={[1.5, 0.75, 1]} position-y={2.5} renderOrder={999} visible={showLabel} userData={{ pick: id }}>
+      <sprite scale={[1.5, 0.75, 1]} position-y={2.5} renderOrder={999} userData={{ pick: id }}>
         <spriteMaterial map={label} depthTest={false} transparent />
       </sprite>
     </group>
