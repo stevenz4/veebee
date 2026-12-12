@@ -79,8 +79,10 @@ button { font: inherit; color: inherit; }
 @media (max-width: 979px) { .modes { width: 100%; } }
 
 /* ---------- layout ---------- */
-.layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; }
-@media (max-width: 979px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+/* Menu on the left, court on the right. On narrow screens the court comes first, the menu under it. */
+.layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 20px; }
+.layout > .side { order: -1; }
+@media (max-width: 979px) { .layout { grid-template-columns: minmax(0, 1fr); } .layout > .side { order: 0; } }
 .stage-wrap {
   position: relative;
   min-height: 340px;
