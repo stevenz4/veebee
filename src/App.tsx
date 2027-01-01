@@ -3,6 +3,7 @@ import { loadFonts } from './scene/env';
 import { Stage } from './scene/Stage';
 import { useStore } from './state/store';
 import { Hud } from './ui/Hud';
+import { SideResizer, useSideWidth } from './ui/SideResizer';
 import { DisplayPanel, FaultsPanel, InfoPanel, QuizPanel, RotationPanel, TopBar } from './ui/Panels';
 
 /** ← → change rotation, Space plays the rally or pauses it, 1 2 switch cameras. */
@@ -23,6 +24,7 @@ function onKey(e: KeyboardEvent) {
 }
 
 export function App() {
+  const side = useSideWidth();
   useEffect(() => {
     useStore.getState().boot();
     loadFonts();
@@ -33,7 +35,7 @@ export function App() {
   return (
     <div className="app vb">
       <TopBar />
-      <main className="layout">
+      <main className="layout" style={side.style}>
         <section className="stage-wrap" aria-label="Terrain en 3D">
           <Stage />
           <Hud />
@@ -45,6 +47,7 @@ export function App() {
           <InfoPanel />
           <DisplayPanel />
         </aside>
+        <SideResizer w={side.w} setW={side.setW} />
       </main>
     </div>
   );
