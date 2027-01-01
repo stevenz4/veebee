@@ -1,12 +1,13 @@
 // The sidebar: rotation controls, the two fault exercises, the quiz, rotation notes and display options.
 import { INFO, ORDER, PLAYERS } from '../domain/data';
 import { questionHint, questionText, questionTitle, type QuizType } from '../domain/quiz';
-import { boundText, legalBox, offCourt, zoneOf, zonesOnCourt } from '../domain/rules';
+import { boundText, legalBox, offCourt, zonesOnCourt } from '../domain/rules';
 import { ROLE_LABEL, SIT_LABEL, destText, fr } from '../domain/texts';
 import type { Phase, PlayerId, Role, Situation, Zone } from '../domain/types';
 import { displayPositions, formationCheck, guideFocus, hideFaults } from '../state/derive';
 import { useStore, type AppState, type Mode, type Sub } from '../state/store';
-import { Button } from '../design/ui';
+import { stickerAngle } from '../design/tokens';
+import { Button, Sticker } from '../design/ui';
 import { Feedback, Panel, Score, Seg, toneOf, type Tone } from './common';
 
 const ROLES: Role[] = ['passeur', 'r4', 'central', 'pointu', 'libero'];
@@ -189,7 +190,7 @@ export function QuizPanel() {
   );
 }
 
-/** The lines that frame the focused player: one per neighbour, plus the court itself. */
+/** The white zone of the focused player: where he may stand, drawn by his neighbours. */
 function Neighbors({ s }: { s: AppState }) {
   const id = guideFocus(s);
   if (!id || s.mode === 'quiz') return null;
@@ -199,14 +200,18 @@ function Neighbors({ s }: { s: AppState }) {
   const { code } = PLAYERS[id];
   const rows = box.server
     ? [{ t: 'Derrière la ligne de fond, entre les lignes de côté', ok: box.inCourt }]
-    : [...box.bounds.map((b) => ({ t: boundText(b, true), ok: b.ok })), { t: 'Les pieds dans le terrain', ok: box.inCourt }];
+    : [...box.bounds.map((b) => ({ t: boundText(b, true), ok: b.ok })), ...(box.inCourt ? [] : [{ t: 'Les pieds dans le terrain', ok: false }])];
+  const refs = [...new Set(box.bounds.map((b) => PLAYERS[b.ref].code))];
+  const list = refs.length > 1 ? `${refs.slice(0, -1).join(', ')} et ${refs[refs.length - 1]}` : refs[0];
   return (
     <div className="field nb" id="nb-field">
-      <span className="vb-eyebrow" id="nb-title">{fr(box.server ? `${code} sert` : `Les lignes de ${code} · zone ${box.zone}`)}</span>
+      <span className="vb-eyebrow" id="nb-title">{fr(box.server ? `${code} sert` : `La zone de ${code}`)}</span>
+      {!box.server && (
+        <p className="nb-text">{fr(`La zone blanche est là où ${code} a le droit d'être. Elle est tracée par ses voisins : ${list}.`)}</p>
+      )}
       <ul className="faults" id="nb-list">
         {rows.map((r) => <li key={r.t} className={r.ok ? 'ok' : ''}>{fr(r.t + (r.ok ? '' : ' : faute'))}</li>)}
       </ul>
-      <p className="kbd">{fr("Chaque voisin trace une ligne au sol, à hauteur de ses pieds. La zone blanche est ce qui reste : c'est là que le joueur a le droit d'être.")}</p>
     </div>
   );
 }
@@ -215,31 +220,37 @@ export function InfoPanel() {
   const s = useStore();
   if (s.mode === 'quiz') return null;
   const { rot, sit } = s, info = INFO[rot], zm = zonesOnCourt(rot, sit);
-  const codes = (zs: Zone[]) => zs.map((z) => PLAYERS[zm[z]].code).join(', ');
   const bad = new Set<PlayerId>();
   if (s.mode === 'libre' && !hideFaults(s)) for (const f of formationCheck(s).faults) f.ids.forEach((id) => bad.add(id));
-  const order: PlayerId[] = [...([4, 3, 2, 5, 6, 1] as Zone[]).map((z) => zm[z]), offCourt(rot, sit)];
+  const bench = offCourt(rot, sit);
+  const order: PlayerId[] = [...([4, 3, 2, 5, 6, 1] as Zone[]).map((z) => zm[z]), bench];
+  const line = (label: string, zs: Zone[]) => (
+    <div className="line">
+      <span className="vb-eyebrow">{label}</span>
+      <span className="line-codes">{zs.map((z) => <b key={z}>{PLAYERS[zm[z]].code}</b>)}</span>
+    </div>
+  );
   return (
     <Panel id="panel-info">
-      <div className="info-head">
-        <span className="vb-eyebrow" id="rot-eyebrow">{fr(`Rotation ${ORDER.indexOf(rot) + 1} sur 6 · ${SIT_LABEL[sit]}`)}</span>
-        <h2 id="rot-title"><span className="vb-marker">{rot}</span> · {info.titre}</h2>
-        <p className="meta" id="rot-front">{fr(`Avants : ${codes([4, 3, 2])} · Arrières : ${codes([5, 6, 1])}`)}</p>
+      <h2 className="info-title" id="rot-title"><span className="vb-marker">{rot}</span> · {info.titre}</h2>
+      <div className="lines" id="rot-front" aria-label="Placement des joueurs">
+        {line('Avant', [4, 3, 2])}
+        {line('Arrière', [5, 6, 1])}
       </div>
       <p className="rot-text" id="rot-text">{fr(info[sit])}</p>
       <Neighbors s={s} />
       <ul className="plist" id="plist">
         {order.map((id) => {
-          const z = zoneOf(zm, id), p = PLAYERS[id];
+          const p = PLAYERS[id];
           return (
             <li key={id}>
-              <button type="button" className={`prow${z ? '' : ' off'}${bad.has(id) ? ' bad' : ''}`} aria-pressed={s.sel === id} onClick={() => s.select(id)}>
-                <span className={`jersey${id === 'L' ? ' libero' : ''}`}>{p.num}</span>
+              <button type="button" className={`prow${id === bench ? ' off' : ''}${bad.has(id) ? ' bad' : ''}`} aria-pressed={s.sel === id} onClick={() => s.select(id)}>
+                <span className={`jersey${id === 'L' ? ' libero' : ''}`}>{p.code}</span>
                 <span className="pmain">
-                  <span className="pname">{p.code}<small>{p.nom}</small></span>
+                  <span className="pname">{p.nom}</span>
                   <span className="pdest">{fr(destText(rot, sit, id))}</span>
                 </span>
-                <span className="zbadge">{z ? `Z${z}` : 'Banc'}</span>
+                {id === bench && <Sticker angle={stickerAngle(2)}>Banc</Sticker>}
               </button>
             </li>
           );
