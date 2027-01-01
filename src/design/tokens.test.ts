@@ -29,6 +29,7 @@ describe('design tokens', () => {
       [ui.onOk, ui.ok],
       [ui.onFault, ui.fault],
       [ui.onHint, ui.hint],
+      [ui.onSetter, ui.setter],
       [scene.label.text, scene.label.bg],
       [scene.label.selectedText, scene.label.selectedBg],
       [scene.okTag.text, scene.okTag.bg],

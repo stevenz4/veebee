@@ -25,14 +25,14 @@ export function zoneHint(rot: RotationId, sit: Situation, id: PlayerId): string 
 /** Where the player goes once the serve is struck. */
 export function destText(rot: RotationId, sit: Situation, id: PlayerId): string {
   const zm = zonesOnCourt(rot, sit), z = zoneOf(zm, id), role = PLAYERS[id].role;
-  if (!z) return id === 'L' ? "Sur le banc : le libéro n'a pas le droit de servir." : 'Sur le banc : le libéro prend sa place au fond.';
+  if (!z) return id === 'L' ? "Sur le banc : le libéro n'a pas le droit de servir." : 'Sur le banc.';
   const front = isFront(z);
   if (sit === 'recoit') {
-    if (role === 'passeur') return 'Va à la cible, au filet entre les zones 2 et 3.';
+    if (role === 'passeur') return 'Va au filet et attend la réception pour faire la passe aux attaquants.';
     if (role === 'libero') return "Réceptionne, puis couvre l'attaque.";
-    if (role === 'r4') return front ? 'Réceptionne, puis attaque à gauche (zone 4).' : 'Réceptionne, puis attaque du fond au centre (pipe).';
-    if (role === 'central') return 'Recule pour prendre son élan : balle rapide au centre.';
-    return front ? 'Attaque à droite (zone 2).' : 'Attaque du fond, à droite (zone 1).';
+    if (role === 'r4') return front ? 'Réceptionne, puis attaque à gauche (zone 4).' : 'Réceptionne, puis peut attaquer en pipe. Sinon, il défend.';
+    if (role === 'central') return 'Recule pour prendre son élan.';
+    return front ? 'Attaque à droite, au filet (zone 2).' : 'Peut attaquer du fond à droite, en sautant derrière la ligne des 3 m.';
   }
   if (z === 1) {
     const slot = role === 'passeur' || role === 'pointu' ? 1 : role === 'r4' ? 6 : 5;

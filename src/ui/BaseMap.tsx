@@ -49,7 +49,8 @@ export function BaseMap() {
           const body = (
             <>
               <small>{z}</small>
-              {id === 'L' && <i className="basemap-libero" aria-hidden="true" />}
+              {id === 'L' && <i className="basemap-dot libero" aria-hidden="true" />}
+              {id === 'P' && <i className="basemap-dot setter" aria-hidden="true" />}
               {p.code}
             </>
           );

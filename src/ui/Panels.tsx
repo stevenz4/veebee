@@ -1,7 +1,7 @@
 // The sidebar: rotation controls, the two fault exercises, the quiz, rotation notes and display options.
 import { INFO, ORDER, PLAYERS } from '../domain/data';
 import { questionHint, questionText, questionTitle, type QuizType } from '../domain/quiz';
-import { boundText, legalBox, offCourt, zonesOnCourt } from '../domain/rules';
+import { boundText, isFront, legalBox, offCourt, zoneOf, zonesOnCourt } from '../domain/rules';
 import { ROLE_LABEL, SIT_LABEL, destText, fr } from '../domain/texts';
 import type { Phase, PlayerId, Role, Situation, Zone } from '../domain/types';
 import { displayPositions, formationCheck, guideFocus, hideFaults } from '../state/derive';
@@ -201,17 +201,27 @@ function Neighbors({ s }: { s: AppState }) {
   const rows = box.server
     ? [{ t: 'Derrière la ligne de fond, entre les lignes de côté', ok: box.inCourt }]
     : [...box.bounds.map((b) => ({ t: boundText(b, true), ok: b.ok })), ...(box.inCourt ? [] : [{ t: 'Les pieds dans le terrain', ok: false }])];
-  const refs = [...new Set(box.bounds.map((b) => PLAYERS[b.ref].code))];
-  const list = refs.length > 1 ? `${refs.slice(0, -1).join(', ')} et ${refs[refs.length - 1]}` : refs[0];
   return (
     <div className="field nb" id="nb-field">
-      <span className="vb-eyebrow" id="nb-title">{fr(box.server ? `${code} sert` : `La zone de ${code}`)}</span>
-      {!box.server && (
-        <p className="nb-text">{fr(`La zone blanche est là où ${code} a le droit d'être. Elle est tracée par ses voisins : ${list}.`)}</p>
-      )}
+      <span className="vb-eyebrow" id="nb-title">{fr(box.server ? `${code} sert` : `La zone blanche de ${code}`)}</span>
       <ul className="faults" id="nb-list">
         {rows.map((r) => <li key={r.t} className={r.ok ? 'ok' : ''}>{fr(r.t + (r.ok ? '' : ' : faute'))}</li>)}
       </ul>
+    </div>
+  );
+}
+
+/** The libero and the setter keep their jersey colour everywhere they are named. */
+const tint = (id: PlayerId) => (id === 'L' ? 'libero' : id === 'P' ? 'setter' : '');
+
+/** A front-row setter may block and attack the second ball; a back-row setter may not. */
+function SetterNote({ front }: { front: boolean }) {
+  return (
+    <div className="setter-note" id="setter-note">
+      <span className="setter-tag">{front ? 'Passeur avant' : 'Passeur arrière'}</span>
+      <p>{fr(front
+        ? 'Il peut contrer et attaquer la deuxième balle. Devant, il ne reste que deux attaquants.'
+        : "Il peut sauter pour faire la passe, mais pas contrer, ni attaquer une balle plus haute que le filet depuis la zone avant. Devant, trois attaquants.")}</p>
     </div>
   );
 }
@@ -227,7 +237,7 @@ export function InfoPanel() {
   const line = (label: string, zs: Zone[]) => (
     <div className="line">
       <span className="vb-eyebrow">{label}</span>
-      <span className="line-codes">{zs.map((z) => <b key={z}>{PLAYERS[zm[z]].code}</b>)}</span>
+      <span className="line-codes">{zs.map((z) => <b key={z} className={tint(zm[z])}>{PLAYERS[zm[z]].code}</b>)}</span>
     </div>
   );
   return (
@@ -237,7 +247,7 @@ export function InfoPanel() {
         {line('Avant', [4, 3, 2])}
         {line('Arrière', [5, 6, 1])}
       </div>
-      <p className="rot-text" id="rot-text">{fr(info[sit])}</p>
+      <SetterNote front={isFront(zoneOf(zm, 'P'))} />
       <Neighbors s={s} />
       <ul className="plist" id="plist">
         {order.map((id) => {
@@ -245,7 +255,7 @@ export function InfoPanel() {
           return (
             <li key={id}>
               <button type="button" className={`prow${id === bench ? ' off' : ''}${bad.has(id) ? ' bad' : ''}`} aria-pressed={s.sel === id} onClick={() => s.select(id)}>
-                <span className={`jersey${id === 'L' ? ' libero' : ''}`}>{p.code}</span>
+                <span className={`jersey ${tint(id)}`}>{p.code}</span>
                 <span className="pmain">
                   <span className="pname">{p.nom}</span>
                   <span className="pdest">{fr(destText(rot, sit, id))}</span>
@@ -283,6 +293,7 @@ export function DisplayPanel() {
       <div className="legend">
         <span><i className="sw sw-team" />Ton équipe</span>
         <span><i className="sw sw-libero" />Libéro</span>
+        <span><i className="sw sw-setter" />Passeur</span>
         <span><i className="sw sw-opp" />Adversaires</span>
         <span><i className="sw sw-ok" />Règle respectée</span>
         <span><i className="sw sw-fault" />Faute</span>

@@ -22,6 +22,8 @@ export const palette = {
   dots: '#CBD3A6',
   /** Libero jersey, nothing else. */
   libero: '#8B5CF6',
+  /** Setter jersey, nothing else. */
+  setter: '#FF9A1F',
   /** Opponents: jersey and shorts. */
   opp: '#BAC391',
   oppShorts: '#8D9662',
@@ -41,6 +43,7 @@ export const paletteRoles: Record<PaletteName, string> = {
   floor: 'Autour du terrain',
   dots: 'Motif du sol et des en-têtes',
   libero: "Son maillot, rien d'autre",
+  setter: "Maillot du passeur, rien d'autre",
   opp: 'Maillot des adversaires',
   oppShorts: 'Short des adversaires',
   skin: 'Peau des joueurs',
@@ -62,6 +65,9 @@ export const ui = {
   /** The libero's number on his violet jersey, in the player list: large bold text only (WCAG 3:1). */
   libero: palette.libero,
   onLibero: palette.white,
+  /** The setter's code on his orange jersey. */
+  setter: palette.setter,
+  onSetter: palette.ink,
 } as const;
 
 /** Fredoka for titles, labels and buttons; Space Grotesk for running text. Both are bundled (fontsource). */
@@ -134,6 +140,8 @@ export const scene = {
   skin: palette.skin,
   libero: palette.libero,
   liberoShorts: palette.ink,
+  setter: palette.setter,
+  setterShorts: palette.ink,
   opp: palette.opp,
   oppShorts: palette.oppShorts,
   ruleOk: palette.ink,

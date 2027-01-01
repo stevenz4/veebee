@@ -175,12 +175,13 @@ button { font: inherit; color: inherit; }
 .rotstrip button[aria-pressed='true'] { background: var(--vb-lime); border: var(--vb-border); box-shadow: var(--vb-shadow-small); }
 
 /* The info card's text grows with the menu, which grows with the screen: --k is its scale. */
-#panel-info { --k: 1; font-size: calc(15px * var(--k)); }
+#panel-info { --k: 1; font-size: calc(16px * var(--k)); }
 @media (min-width: 1280px) { #panel-info { --k: 1.1; } }
 @media (min-width: 1600px) { #panel-info { --k: 1.2; } }
 @media (min-width: 1920px) { #panel-info { --k: 1.3; } }
-.info-title { margin: 0; font: 700 calc(26px * var(--k))/1.15 var(--vb-font-display); text-wrap: balance; }
-#panel-info .vb-eyebrow { font-size: calc(13px * var(--k)); }
+/* Bigger than the other cards: this is the one people read. */
+.info-title { margin: 0; font: 700 calc(30px * var(--k))/1.15 var(--vb-font-display); text-wrap: balance; }
+#panel-info .vb-eyebrow { font-size: calc(14px * var(--k)); }
 /* Who stands where: the front row, then the back row, left to right as seen from behind the court. */
 .lines { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; }
 .line { display: contents; }
@@ -190,10 +191,29 @@ button { font: inherit; color: inherit; }
   border: var(--vb-border-thin);
   border-radius: var(--vb-radius-pill);
   background: var(--vb-white);
-  font: 700 calc(16px * var(--k))/1.2 var(--vb-font-display);
+  font: 700 calc(19px * var(--k))/1.2 var(--vb-font-display);
 }
-.nb-text { margin: 0; }
-.rot-text { margin: 0; max-width: 62ch; }
+/* Setter orange and libero violet, wherever the player is named (tokens: ui.setter, ui.libero). */
+.line-codes b.setter, .jersey.setter, .sw-setter { background: var(--vb-setter); color: var(--vb-ink); }
+.line-codes b.libero { background: var(--vb-libero); color: var(--vb-white); } /* 19 px bold: large text */
+.setter-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border: var(--vb-border-thin);
+  border-radius: var(--vb-radius-card);
+  background: var(--vb-paper);
+}
+.setter-note p { margin: 0; }
+.setter-tag {
+  padding: 4px 12px;
+  border: var(--vb-border-thin);
+  border-radius: var(--vb-radius-pill);
+  background: var(--vb-setter);
+  font: 700 calc(18px * var(--k))/1.2 var(--vb-font-display);
+}
 
 .plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .prow {
@@ -229,9 +249,9 @@ button { font: inherit; color: inherit; }
 }
 .jersey.libero { background: var(--vb-libero); color: var(--vb-white); } /* tokens ui.onLibero: 19 px bold or more, large text */
 .pmain { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.pname { font: 700 calc(17px * var(--k, 1))/1.2 var(--vb-font-display); }
+.pname { font: 700 calc(19px * var(--k, 1))/1.2 var(--vb-font-display); }
 .pname small { margin-left: 6px; font: 400 calc(13px * var(--k, 1))/1 var(--vb-font-body); }
-.pdest { font-size: calc(13.5px * var(--k, 1)); line-height: 1.3; }
+.pdest { font-size: calc(15px * var(--k, 1)); line-height: 1.3; }
 
 .faults { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
 .faults li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14px; }
@@ -329,7 +349,7 @@ button { font: inherit; color: inherit; }
 .sw-fault { width: 22px; height: 8px; border-radius: 2px; background: var(--vb-fault); }
 .sw-box { background: var(--vb-white); border-style: dotted; }
 .nb { padding-top: 12px; border-top: 2px dotted var(--vb-ink); }
-#panel-info .faults li { font-size: calc(14px * var(--k)); }
+#panel-info .faults li { font-size: calc(16px * var(--k)); }
 .kbd { margin: 0; font-size: 12.5px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -385,8 +405,10 @@ button.basemap-p:hover { box-shadow: var(--vb-shadow-small); }
 .basemap-p.sel { background: var(--vb-ink); color: var(--vb-lime); }
 .basemap-p.sel small { opacity: 1; }
 .basemap-p.far { opacity: 0.5; }
-/* The libero keeps his violet: a jersey dot before his name. */
-.basemap-libero { width: 9px; height: 9px; border: 1.5px solid var(--vb-ink); border-radius: 50%; background: var(--vb-libero); }
+/* The libero keeps his violet and the setter his orange: a jersey dot before the name. */
+.basemap-dot { width: 9px; height: 9px; border: 1.5px solid var(--vb-ink); border-radius: 50%; }
+.basemap-dot.libero { background: var(--vb-libero); }
+.basemap-dot.setter { background: var(--vb-setter); }
 .basemap-foot { margin: 7px 0 0; font: 600 14px/1.2 var(--vb-font-display); }
 /* The caption shares the bottom row with the map. */
 .hud-bottom.with-map { right: 280px; }
@@ -399,5 +421,5 @@ button.basemap-p:hover { box-shadow: var(--vb-shadow-small); }
   .basemap-p small { display: none; }
   .hud-bottom.with-map { right: 174px; justify-content: flex-start; }
 }
-#panel-info .jersey { min-width: calc(58px * var(--k)); height: calc(40px * var(--k)); font-size: calc(19px * var(--k)); }
+#panel-info .jersey { min-width: calc(60px * var(--k)); height: calc(44px * var(--k)); font-size: calc(20px * var(--k)); }
 #panel-info .prow .vb-sticker { font-size: calc(15px * var(--k)); }

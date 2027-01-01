@@ -18,6 +18,8 @@ const MAT = {
   jersey: toon(scene.team),
   shorts: toon(scene.teamShorts),
   libero: toon(scene.libero),
+  setter: toon(scene.setter),
+  setterShorts: toon(scene.setterShorts),
   liberoShorts: toon(scene.liberoShorts),
   skin: toon(scene.skin),
   oppJersey: toon(scene.opp),
@@ -111,7 +113,8 @@ function Player({ id }: { id: PlayerId }) {
   return (
     <group ref={group} visible={!hidden}>
       <FigureBody
-        jersey={id === 'L' ? MAT.libero : MAT.jersey} shorts={id === 'L' ? MAT.liberoShorts : MAT.shorts} skin={MAT.skin}
+        jersey={id === 'L' ? MAT.libero : id === 'P' ? MAT.setter : MAT.jersey}
+        shorts={id === 'L' ? MAT.liberoShorts : id === 'P' ? MAT.setterShorts : MAT.shorts} skin={MAT.skin}
         armL={armL} armR={armR} pick={id}
       />
       <mesh geometry={GEO.disc} material={MAT.disc} position-y={0.006} />

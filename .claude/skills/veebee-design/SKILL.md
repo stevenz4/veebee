@@ -29,6 +29,7 @@ stickers, and a court that talks. The 3D scene is part of the system, not an exc
   our jerseys, the legal zone. Paper = background.
 - Red `#E3142B` is the only alert colour: faults and nothing else. Never decorative, never for an onomatopoeia.
 - Violet is the libero's jersey and nothing else.
+- Orange `#FF9A1F` is the setter's jersey and nothing else: front-row and back-row setters follow different rules, so he must stand out.
 - No blue, no gradients, no blurred shadows.
 - Never write a hex value in a component: import from `tokens.ts` or use `var(--vb-…)`.
 
