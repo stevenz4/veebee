@@ -80,48 +80,10 @@ button { font: inherit; color: inherit; }
 
 /* ---------- layout ---------- */
 /* Menu on the left, court on the right. On narrow screens the court comes first, the menu under it. */
-/* The menu width (--side-w) is set by dragging the grip between them (src/ui/SideResizer.tsx). */
-.layout {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: clamp(340px, var(--side-w, 380px), max(340px, calc(100% - 500px))) 20px minmax(0, 1fr);
-}
-.layout > .side { order: 1; }
-.layout > .resizer { order: 2; }
-.layout > .stage-wrap { order: 3; }
-@media (max-width: 979px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .layout > .side, .layout > .stage-wrap { order: 0; }
-  .layout > .resizer { display: none; }
-}
-.resizer { position: relative; display: grid; place-items: center; cursor: col-resize; touch-action: none; }
-.resizer:focus-visible { outline: none; }
-.resizer::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  left: 50%;
-  border-left: 2px dotted var(--vb-ink);
-  opacity: 0;
-  transition: opacity 0.15s ease-out;
-}
-.resizer:hover::before, .resizer.active::before, .resizer:focus-visible::before { opacity: 1; }
-.resizer-grip {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 46px;
-  border: var(--vb-border-thin);
-  border-radius: var(--vb-radius-pill);
-  background: var(--vb-white);
-  box-shadow: var(--vb-shadow-small);
-}
-.resizer:hover .resizer-grip, .resizer.active .resizer-grip, .resizer:focus-visible .resizer-grip { background: var(--vb-lime); }
-.resizer:focus-visible .resizer-grip { outline: 3px solid var(--vb-ink); outline-offset: 3px; }
-.layout:has(.resizer.active) { cursor: col-resize; user-select: none; }
+/* The menu takes about a third of the width (never under 380 px), the court the rest. */
+.layout { flex: 1; min-height: 0; display: grid; grid-template-columns: clamp(380px, 36%, 760px) minmax(0, 1fr); gap: 20px; }
+.layout > .side { order: -1; }
+@media (max-width: 979px) { .layout { grid-template-columns: minmax(0, 1fr); } .layout > .side { order: 0; } }
 .stage-wrap {
   position: relative;
   min-height: 340px;
@@ -213,8 +175,11 @@ button { font: inherit; color: inherit; }
 .rotstrip button[aria-pressed='true'] { background: var(--vb-lime); border: var(--vb-border); box-shadow: var(--vb-shadow-small); }
 
 .info-head { display: flex; flex-direction: column; gap: 6px; }
-/* The info card's text grows with the menu width: --side-k goes from 1 to 1.35 (src/ui/SideResizer.tsx). */
-#panel-info { --k: var(--side-k, 1); font-size: calc(15px * var(--k)); }
+/* The info card's text grows with the menu, which grows with the screen: --k is its scale. */
+#panel-info { --k: 1; font-size: calc(15px * var(--k)); }
+@media (min-width: 1280px) { #panel-info { --k: 1.1; } }
+@media (min-width: 1600px) { #panel-info { --k: 1.2; } }
+@media (min-width: 1920px) { #panel-info { --k: 1.3; } }
 .info-head h2 { margin: 0; font: 700 calc(26px * var(--k))/1.15 var(--vb-font-display); text-wrap: balance; }
 #panel-info .vb-eyebrow { font-size: calc(13px * var(--k)); }
 .meta { margin: 0; font: 600 calc(14px * var(--k, 1))/1.3 var(--vb-font-display); }
@@ -434,5 +399,3 @@ button.basemap-p:hover { box-shadow: var(--vb-shadow-small); }
 }
 #panel-info .jersey { width: calc(40px * var(--k)); height: calc(40px * var(--k)); font-size: calc(20px * var(--k)); }
 #panel-info .prow { grid-template-columns: calc(40px * var(--k)) minmax(0, 1fr) auto; }
-/* On phones the menu is full width: the text keeps its normal size. */
-@media (max-width: 979px) { #panel-info { --k: 1; } }
